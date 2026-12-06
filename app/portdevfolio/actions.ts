@@ -270,7 +270,9 @@ const IMAGE_TYPES = new Set([
 ]);
 const VIDEO_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
 const IMAGE_MAX = 50 * 1024 * 1024;
-const VIDEO_MAX = 120 * 1024 * 1024;
+// The hosting platform rejects request bodies over ~4.5 MB before this
+// code runs, so anything larger never reaches the server (500 on upload).
+const VIDEO_MAX = 4.5 * 1024 * 1024;
 const IMAGE_WIDTH = 2400;
 
 function targetImage(current: Settings, target: string): string | null {
@@ -305,7 +307,7 @@ function withImage(current: Settings, target: string, image: string): Partial<Se
   return {
     projects: current.projects.map((project, i) =>
       `project${i}` === target
-        ? { ...project, image, ...(image === "" ? { video: "" } : {}) }
+        ? { ...project, image, video: "" }
         : project,
     ),
   };
@@ -459,7 +461,9 @@ export async function saveVideo(_prev: FormState, formData: FormData): Promise<F
     return { error: "Use an MP4, WebM or MOV video." };
   }
   if (file.size > VIDEO_MAX) {
-    return { error: "Videos must be 120 MB or smaller." };
+    return {
+ error: `That video is ${(file.size / 1024 / 1024).toFixed(1)} MB. Keep videos under 4.5 MB — the host rejects larger uploads.`,
+ };
   }
 
   const raw = Buffer.from(await file.arrayBuffer());
@@ -515,7 +519,7 @@ export async function saveVideo(_prev: FormState, formData: FormData): Promise<F
       const index = projectIndexOf(target);
       saveSettingsSynced({
         projects: current.projects.map((project, i) =>
-          i === index ? { ...project, video: url as string } : project,
+          i === index ? { ...project, video: url as string, image: "" } : project,
         ),
       });
     } else {

@@ -148,6 +148,7 @@ function MediaSlot({
   const action = video || mode === "video" ? saveVideo : saveImage;
   const [uploadState, uploadAction] = useActionState(action, initial);
   const [clearState, clearAction] = useActionState(clearImage, initial);
+ const [fileError, setFileError] = useState("");
   const accept =
     video || mode === "video"
       ? "video/mp4,video/webm,video/quicktime"
@@ -187,17 +188,38 @@ function MediaSlot({
             </button>
           </div>
         ) : null}
-        <form action={uploadAction} className="admin__image-form">
-          <input type="hidden" name="target" value={target} />
-          <input
-            type="file"
-            name="file"
-            accept={accept}
-            required
-          />
+        <form
+ action={uploadAction}
+ className="admin__image-form"
+ onSubmit={(event) => {
+ if (fileError) event.preventDefault();
+ }}
+ >
+ <input type="hidden" name="target" value={target} />
+ <input
+ type="file"
+ name="file"
+ accept={accept}
+ required
+ onChange={(event) => {
+ const file = event.target.files?.[0];
+ const wantsVideo = video || mode === "video";
+ setFileError(
+ wantsVideo && file && file.size > 4.5 * 1024 * 1024
+ ? `That video is ${(file.size / 1024 / 1024).toFixed(1)} MB. The host rejects uploads over 4.5 MB — pick a shorter or smaller clip.`
+ : "",
+ )
+ }}
+ />
+
           <Submit label="Upload" pendingLabel="Processing…" />
         </form>
-        {uploadState.error ? (
+        {fileError ? (
+ <p className="admin__error" role="alert">
+ {fileError}
+ </p>
+ ) : null}
+ {uploadState.error ? (
           <p className="admin__error" role="alert">
             {uploadState.error}
           </p>
@@ -924,7 +946,7 @@ export function AdminPanel({
         <>
           <p className="admin__hint admin__hint--wide">
             Send the original file straight from your phone or camera. Images
-            up to 50 MB and films up to 120 MB are accepted, then compressed,
+            up to 50 MB are accepted and compressed, films up to 4.5 MB (host limit),
             renamed and published automatically.
           </p>
 

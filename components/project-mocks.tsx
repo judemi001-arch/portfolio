@@ -199,7 +199,10 @@ export function ProjectMock({
   useEffect(() => {
     if (variant !== "full" || !stageRef.current) return;
     const ro = new ResizeObserver(([entry]) => {
-      setScale(Math.max(entry.contentRect.width / 400, 1));
+      const { width, height } = entry.contentRect;
+ // Fit inside the frame on both axes; scaling by width alone makes
+ // the mock taller than the 16:9 frame and clips its top and bottom.
+ setScale(Math.min(width / 400, height / 250));
     });
     ro.observe(stageRef.current);
     return () => ro.disconnect();
