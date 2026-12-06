@@ -1,3 +1,4 @@
+import { unstable_noStore } from "next/cache";
 import { readFileSync, statSync } from "node:fs";
 import { readDoc, writeDoc } from "@/lib/json-doc";
 import { join } from "node:path";
@@ -390,6 +391,10 @@ export function getSettings(): Settings {
 
 /** Pull the latest settings (Vercel Blob in production) into the cache. */
 export async function refreshSettings(): Promise<Settings> {
+  // Admin edits must appear on the public site immediately, so every route
+  // that renders settings re-renders per request instead of serving a
+  // build-time snapshot.
+  unstable_noStore();
   const data = await readDoc<unknown>("site.json", () => null);
   cache = data ? normalise(data) : local();
   return cache;

@@ -18,7 +18,7 @@ export async function readDoc<T>(doc: string, fallback: () => T): Promise<T> {
   if (token) {
     try {
       const { get } = await import("@vercel/blob");
-      const result = await get(PREFIX + doc, { token, access: "public" });
+      const result = await get(PREFIX + doc, { token, access: "public", useCache: false });
       if (result) {
         const text = await new Response(result.stream).text();
         return JSON.parse(text) as T;

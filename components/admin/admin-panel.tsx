@@ -248,7 +248,7 @@ function MockupToggle({
           defaultChecked={enabled}
           onChange={onChange}
         />
-        <span>Show the animated mockup instead of uploaded media</span>
+        <span>Show my animated demo on the public site (uploaded media stays saved, just hidden)</span>
       </label>
     </div>
   );
