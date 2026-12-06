@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,9 +11,11 @@ import {
   resetStats,
   saveImage,
   saveSite,
+  changePassword,
   saveVideo,
+  setProjectMockup,
   type FormState,
-} from "@/app/admin/actions";
+} from "@/app/portdevfolio/actions";
 import type { HealthCheck } from "@/lib/health";
 import type { Enquiry } from "@/lib/enquiries";
 import type { Settings } from "@/lib/settings";
@@ -44,16 +46,16 @@ type AnalyticsView = TrafficView & {
 };
 
 const TABS: { key: AdminSection; label: string; href: string }[] = [
-  { key: "overview", label: "Overview", href: "/admin" },
-  { key: "enquiries", label: "Enquiries", href: "/admin/enquiries" },
-  { key: "words", label: "Words", href: "/admin/testimonials" },
-  { key: "traffic", label: "Traffic", href: "/admin/traffic" },
-  { key: "health", label: "Health", href: "/admin/health" },
-  { key: "copy", label: "Copy", href: "/admin/copy" },
-  { key: "offering", label: "Offering", href: "/admin/offering" },
-  { key: "work", label: "Work", href: "/admin/work" },
-  { key: "images", label: "Images", href: "/admin/images" },
-  { key: "navigation", label: "Navigation", href: "/admin/navigation" },
+  { key: "overview", label: "Overview", href: "/portdevfolio" },
+  { key: "enquiries", label: "Enquiries", href: "/portdevfolio/enquiries" },
+  { key: "words", label: "Words", href: "/portdevfolio/testimonials" },
+  { key: "traffic", label: "Traffic", href: "/portdevfolio/traffic" },
+  { key: "health", label: "Health", href: "/portdevfolio/health" },
+  { key: "copy", label: "Copy", href: "/portdevfolio/copy" },
+  { key: "offering", label: "Offering", href: "/portdevfolio/offering" },
+  { key: "work", label: "Work", href: "/portdevfolio/work" },
+  { key: "images", label: "Images", href: "/portdevfolio/images" },
+  { key: "navigation", label: "Navigation", href: "/portdevfolio/navigation" },
 ];
 
 const HEADS: Record<AdminSection, { title: string; lede: string }> = {
@@ -133,22 +135,29 @@ function MediaSlot({
   hint,
   current,
   video = false,
+  allowsVideo = false,
 }: {
   target: string;
   label: string;
   hint: string;
   current: string;
   video?: boolean;
+  allowsVideo?: boolean;
 }) {
-  const action = video ? saveVideo : saveImage;
+  const [mode, setMode] = useState<"image" | "video">("image");
+  const action = video || mode === "video" ? saveVideo : saveImage;
   const [uploadState, uploadAction] = useActionState(action, initial);
   const [clearState, clearAction] = useActionState(clearImage, initial);
+  const accept =
+    video || mode === "video"
+      ? "video/mp4,video/webm,video/quicktime"
+      : "image/*";
 
   return (
     <div className="admin__image">
       <div className="admin__image-preview" data-empty={!current}>
         {current ? (
-          video ? (
+          allowsVideo ? (
             <video src={current} muted loop playsInline autoPlay preload="metadata" />
           ) : (
             <Image src={current} alt="" fill sizes="132px" />
@@ -160,12 +169,30 @@ function MediaSlot({
       <div className="admin__image-body">
         <h4>{label}</h4>
         <p className="admin__hint">{hint}</p>
+        {allowsVideo ? (
+          <div className="admin__mode" role="group" aria-label="Media type">
+            <button
+              type="button"
+              data-on={mode === "image"}
+              onClick={() => setMode("image")}
+            >
+              Image
+            </button>
+            <button
+              type="button"
+              data-on={mode === "video"}
+              onClick={() => setMode("video")}
+            >
+              Video
+            </button>
+          </div>
+        ) : null}
         <form action={uploadAction} className="admin__image-form">
           <input type="hidden" name="target" value={target} />
           <input
             type="file"
             name="file"
-            accept={video ? "video/mp4,video/webm,video/quicktime" : "image/*"}
+            accept={accept}
             required
           />
           <Submit label="Upload" pendingLabel="Processing…" />
@@ -189,6 +216,83 @@ function MediaSlot({
           </p>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+function MockupToggle({
+  target,
+  enabled,
+}: {
+  target: string;
+  enabled: boolean;
+}) {
+  const [, startTransition] = useTransition();
+  const ref = useRef<HTMLInputElement>(null);
+
+  function onChange() {
+    const form = new FormData();
+    form.set("target", target);
+    form.set("mockup", ref.current?.checked ? "on" : "off");
+    startTransition(() => {
+      setProjectMockup(form);
+    });
+  }
+
+  return (
+    <div className="admin__mockup">
+      <label>
+        <input
+          ref={ref}
+          type="checkbox"
+          defaultChecked={enabled}
+          onChange={onChange}
+        />
+        <span>Show the animated mockup instead of uploaded media</span>
+      </label>
+    </div>
+  );
+}
+
+function SecurityCard() {
+  const [state, action] = useActionState(changePassword, initial);
+  return (
+    <div className="admin__card">
+      <div className="admin__card-head">
+        <h3>Security</h3>
+        <span className="mono">Change password</span>
+      </div>
+      <form action={action} className="admin__password">
+        <label>
+          <span>Current password</span>
+          <input type="password" name="current" required autoComplete="current-password" />
+        </label>
+        <label>
+          <span>New password (min. 12 characters)</span>
+          <input type="password" name="next" required minLength={12} autoComplete="new-password" />
+        </label>
+        <label>
+          <span>Confirm new password</span>
+          <input type="password" name="confirm" required minLength={12} autoComplete="new-password" />
+        </label>
+        <Submit label="Update password" pendingLabel="Updating…" />
+      </form>
+      {state.ok ? (
+        <p className="admin__hint" role="status">
+          Password updated. It is stored as a salted hash on the server.
+        </p>
+      ) : null}
+      {state.error ? (
+        <p className="admin__error" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      <p className="admin__hint">
+        Recovery: if you ever forget the new password, the ADMIN_PASSWORD
+        value in your Vercel environment variables always works — delete
+        data/admin-credentials.json on the server to return to it. Login
+        attempts are rate-limited to 5 per 15 minutes per IP.
+      </p>
     </div>
   );
 }
@@ -404,15 +508,17 @@ export function AdminPanel({
             </div>
           </div>
 
+          <SecurityCard />
+
           <div className="admin__jump">
-            <Link className="admin__jump-card" href="/admin/enquiries">
+            <Link className="admin__jump-card" href="/portdevfolio/enquiries">
               <span className="admin__stat-label">Enquiries</span>
               <strong>{enquiries.filter((item) => !item.read).length}</strong>
               <span className="admin__hint">
                 new of {enquiries.length} in total
               </span>
             </Link>
-            <Link className="admin__jump-card" href="/admin/testimonials">
+            <Link className="admin__jump-card" href="/portdevfolio/testimonials">
               <span className="admin__stat-label">Words</span>
               <strong>
                 {words.filter((item) => item.status === "pending").length}
@@ -421,7 +527,7 @@ export function AdminPanel({
                 waiting to be published
               </span>
             </Link>
-            <Link className="admin__jump-card" href="/admin/health">
+            <Link className="admin__jump-card" href="/portdevfolio/health">
               <span className="admin__stat-label">Backups</span>
               <strong>{backups.length}</strong>
               <span className="admin__hint">
@@ -858,17 +964,26 @@ export function AdminPanel({
           ))}
 
           <div className="admin__card-head">
-            <h3>Project images</h3>
-            <span className="mono">One per project</span>
+            <h3>Project media</h3>
+            <span className="mono">Image or short video</span>
           </div>
+          <p className="admin__hint">
+            Choose an image or a short video (MP4/WebM) for each project.
+            With nothing uploaded, the site shows a built-in animated preview
+            of the project — tick the box below to keep it even after you
+            upload.
+          </p>
           {settings.projects.map((project, i) => (
-            <MediaSlot
-              key={i}
-              target={`project${i}`}
-              label={`${project.title} image`}
-              hint="Shown in the work list thumbnail and hover preview."
-              current={project.image}
-            />
+            <div key={i}>
+              <MediaSlot
+                target={`project${i}`}
+                label={`${project.title} media`}
+                hint="Shown in the work list thumbnail, hover preview and project page. Videos load lazily and never block the page."
+                current={project.image || project.video}
+                allowsVideo
+              />
+              <MockupToggle target={`project${i}`} enabled={project.mockup} />
+            </div>
           ))}
         </>
       ) : null}

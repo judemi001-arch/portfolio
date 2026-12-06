@@ -19,6 +19,8 @@ export function Motion() {
       return;
     }
 
+    // Reveal well before a section enters the viewport, at the first pixel
+    // of intersection, so content is never gated behind slow scroll handlers.
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -28,11 +30,19 @@ export function Motion() {
           }
         });
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.08 },
+      { rootMargin: "320px 0px 320px 0px", threshold: 0 },
     );
 
+    // Safety net: if observation ever fails, nothing stays hidden forever.
+    const failsafe = window.setTimeout(() => {
+      nodes.forEach((node) => node.classList.add("data-in"));
+    }, 6000);
+
     nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    return () => {
+      window.clearTimeout(failsafe);
+      observer.disconnect();
+    };
   }, [pathname]);
 
   return null;

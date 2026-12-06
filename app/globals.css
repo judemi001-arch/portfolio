@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./showcase.css";
 @import "./playground.css";
+@import "./project-mocks.css";
 
 /* ---------------------------------------------------------------
    Khalifa!! — design tokens
@@ -4208,4 +4209,67 @@ body[data-menu="open"] .whatsapp-float {
  justify-content: center;
  min-height: 56px;
  }
+}
+
+/* Admin: media type toggle + mockup switch */
+
+.admin__mode {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0 0 12px;
+  padding: 2px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+}
+
+.admin__mode button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.admin__mode button[data-on="true"] {
+  background: rgba(var(--ink), 0.14);
+}
+
+.admin__mockup {
+  margin: -8px 0 22px;
+  font-size: 13px;
+  color: rgba(var(--ink), 0.72);
+}
+
+.admin__mockup label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* Admin: password change card */
+
+.admin__password {
+  display: grid;
+  gap: 12px;
+  max-width: 380px;
+}
+
+.admin__password label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.admin__password input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
 }

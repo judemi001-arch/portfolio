@@ -7,7 +7,7 @@ import { privateMetadata } from "@/lib/seo";
 export function generateMetadata(): Metadata {
   return privateMetadata(
     "Owner console",
-    "/admin",
+    "/portdevfolio",
     "Private owner console for the studio site.",
   );
 }

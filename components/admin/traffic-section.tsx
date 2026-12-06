@@ -1,6 +1,6 @@
 "use client";
 
-import { resetStats } from "@/app/admin/actions";
+import { resetStats } from "@/app/portdevfolio/actions";
 
 export type TrafficView = {
   views: number;

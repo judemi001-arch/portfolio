@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteEnquiryFrom, readEnquiries } from "@/app/admin/actions";
+import { deleteEnquiryFrom, readEnquiries } from "@/app/portdevfolio/actions";
 import type { Enquiry } from "@/lib/enquiries";
 
 const MONTHS = [
@@ -56,7 +56,7 @@ export function EnquiriesSection({ enquiries }: { enquiries: Enquiry[] }) {
             <li className="admin__enquiry" key={item.id} data-unread={!item.read}>
               <div className="admin__enquiry-head">
                 <div>
-                  <a href={`/admin/enquiries/${item.id}`}>
+                  <a href={`/portdevfolio/enquiries/${item.id}`}>
                     <strong>{item.name}</strong>
                   </a>
                   {!item.read ? <span className="admin__tag">New</span> : null}
@@ -65,7 +65,7 @@ export function EnquiriesSection({ enquiries }: { enquiries: Enquiry[] }) {
                   </span>
                 </div>
                 <div className="admin__enquiry-actions">
-                  <a className="admin__link-btn" href={`/admin/enquiries/${item.id}`}>
+                  <a className="admin__link-btn" href={`/portdevfolio/enquiries/${item.id}`}>
                     Open
                   </a>
                   <form action={deleteEnquiryFrom}>

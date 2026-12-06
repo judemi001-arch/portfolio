@@ -1,10 +1,10 @@
 "use server";
 
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cookies } from "next/headers";
+import { cookies, headers as headersList } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -27,29 +27,42 @@ import {
 } from "@/lib/enquiries";
 import { approveTestimonial, deleteTestimonial } from "@/lib/testimonials";
 import { cleanUploads, createBackup } from "@/lib/maintenance";
+import { removeMedia, storeMedia } from "@/lib/storage";
+import { expectedToken, hasStoredPassword, setPassword, verifyPassword } from "@/lib/admin-credentials";
 
 const COOKIE = "khalifa_admin";
 const MAX_AGE = 60 * 60 * 12;
 const UPLOAD_DIR = join(process.cwd(), "public", "uploads");
-const IMAGES_PAGE = "/admin/images";
+const IMAGES_PAGE = "/portdevfolio/images";
 
 export type FormState = { error?: string; ok?: boolean };
 
-function hash(value: string) {
-  return createHash("sha256").update(value).digest();
-}
-
-function expected() {
-  const password = process.env.ADMIN_PASSWORD;
-  return password ? hash(`khalifa:${password}`) : null;
-}
-
 export async function isAuthed() {
   const token = (await cookies()).get(COOKIE)?.value;
-  const expectedToken = expected();
-  if (!token || !expectedToken) return false;
+  const expected = expectedToken();
+  if (!token || !expected) return false;
   const given = Buffer.from(token, "hex");
-  return given.length === expectedToken.length && timingSafeEqual(given, expectedToken);
+  const want = Buffer.from(expected, "hex");
+  return given.length === want.length && timingSafeEqual(given, want);
+}
+
+// Simple in-memory throttle: bots get locked out per IP after 5 tries.
+const loginAttempts = new Map<string, { count: number; until: number }>();
+
+function throttled(key: string, limit: number, windowMs: number): boolean {
+  const now = Date.now();
+  const entry = loginAttempts.get(key);
+  if (!entry || entry.until < now) {
+    loginAttempts.set(key, { count: 1, until: now + windowMs });
+    return false;
+  }
+  entry.count += 1;
+  if (entry.count > limit) return true;
+  return false;
+}
+
+function clientKey(headers: Record<string, string | undefined>): string {
+  return headers["x-forwarded-for"]?.split(",")[0]?.trim() || headers["x-real-ip"] || "local";
 }
 
 function field(formData: FormData, key: string, max = 2000) {
@@ -58,28 +71,70 @@ function field(formData: FormData, key: string, max = 2000) {
 }
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
-  const expectedToken = expected();
-  if (!expectedToken) {
+  const expected = expectedToken();
+  if (!expected) {
     return {
       error:
         "Admin is locked. Set ADMIN_PASSWORD in .env.local, then restart the server.",
     };
   }
 
+  const headers = (await headersList()) as unknown as Record<string, string | undefined>;
+  if (throttled(clientKey(headers), 5, 15 * 60 * 1000)) {
+    return {
+      error: "Too many attempts. Wait 15 minutes and try again.",
+    };
+  }
+
   const password = String(formData.get("password") ?? "");
-  const given = hash(`khalifa:${password}`);
-  if (given.length !== expectedToken.length || !timingSafeEqual(given, expectedToken)) {
+  if (!verifyPassword(password)) {
     return { error: "That password is not correct." };
   }
 
-  (await cookies()).set(COOKIE, given.toString("hex"), {
+  (await cookies()).set(COOKIE, expected, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: MAX_AGE,
   });
-  redirect("/admin");
+  redirect("/portdevfolio");
+}
+
+export async function changePassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!(await isAuthed())) return { error: "Session expired. Sign in again." };
+
+  const headers = (await headersList()) as unknown as Record<string, string | undefined>;
+  if (throttled(`change:${clientKey(headers)}`, 10, 15 * 60 * 1000)) {
+    return { error: "Too many attempts. Wait 15 minutes and try again." };
+  }
+
+  const current = field(formData, "current", 200);
+  const next = field(formData, "next", 200);
+  const confirm = field(formData, "confirm", 200);
+  if (next.length < 12) {
+    return { error: "Choose a new password of at least 12 characters." };
+  }
+  if (next !== confirm) {
+    return { error: "The two new passwords do not match." };
+  }
+  if (!verifyPassword(current)) {
+    return { error: "The current password is not correct." };
+  }
+  setPassword(next);
+
+  // Keep the owner signed in with the new expected token.
+  const updated = expectedToken();
+  if (updated) {
+    (await cookies()).set(COOKIE, updated, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: MAX_AGE,
+    });
+  }
+  return { ok: true };
 }
 
 export async function logout() {
@@ -141,6 +196,8 @@ function collect(formData: FormData): Partial<Settings> {
       summary: field(formData, `projectSummary-${i}`, 400).trim(),
       body: field(formData, `projectBody-${i}`, 4000).trim(),
       image: project.image,
+      video: project.video,
+      mockup: project.mockup,
     };
   });
 
@@ -200,8 +257,8 @@ export async function saveSite(_prev: FormState, formData: FormData): Promise<Fo
   revalidatePath("/", "layout");
   const page = field(formData, "page", 20);
   const dest = SECTIONS.includes(page as (typeof SECTIONS)[number])
-    ? `/admin/${page}`
-    : "/admin";
+    ? `/portdevfolio/${page}`
+    : "/portdevfolio";
   redirect(`${dest}?saved=content`);
 }
 
@@ -248,16 +305,22 @@ function withImage(current: Settings, target: string, image: string): Partial<Se
   }
   return {
     projects: current.projects.map((project, i) =>
-      `project${i}` === target ? { ...project, image } : project,
+      `project${i}` === target
+        ? { ...project, image, ...(image === "" ? { video: "" } : {}) }
+        : project,
     ),
   };
 }
 
-function removeUpload(path: string) {
-  if (!path.startsWith("/uploads/")) return;
-  try {
-    unlinkSync(join(UPLOAD_DIR, path.replace("/uploads/", "")));
-  } catch {}
+const VIDEO_EXT: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
+};
+
+function projectIndexOf(target: string): number {
+  const index = Number(target.replace("project", ""));
+  return Number.isInteger(index) && index >= 0 ? index : -1;
 }
 
 // Readable, unique, sortable: hero-2026-12-05-1432-9f3c.webp
@@ -340,26 +403,42 @@ export async function saveImage(_prev: FormState, formData: FormData): Promise<F
   }
 
   const raw = Buffer.from(await file.arrayBuffer());
-  let optimised: Buffer;
+  let optimised: Buffer = raw;
+  let ext =
+    { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif", "image/gif": "gif" }[
+      file.type
+    ] ?? "img";
+  const contentType = file.type;
   try {
     optimised = await compressImage(raw);
+    ext = "webp";
   } catch {
-    return { error: "That image could not be processed. Try another file." };
+    // Without sharp (e.g. a fresh production install) keep the original.
   }
 
-  mkdirSync(UPLOAD_DIR, { recursive: true });
   const current = getSettings();
   const previous = targetImage(current, target);
-  const name = mediaName(target, "webp");
-  writeFileSync(join(UPLOAD_DIR, name), optimised);
+  const name = mediaName(target, ext);
+  let url: string | null;
+  try {
+    url = await storeMedia(name, contentType, optimised);
+  } catch {
+    return { error: "Upload failed — check the Vercel Blob token and try again." };
+  }
+  if (!url) {
+    return {
+      error:
+        "No storage configured. Add BLOB_READ_WRITE_TOKEN to the environment.",
+    };
+  }
 
   try {
-    saveSettings(withImage(current, target, `/uploads/${name}`));
+    saveSettings(withImage(current, target, url));
   } catch {
-    removeUpload(`/uploads/${name}`);
+    await removeMedia(url);
     return { error: "The image could not be saved. Try again." };
   }
-  if (previous) removeUpload(previous);
+  if (previous && previous !== url) await removeMedia(previous);
 
   revalidatePath("/", "layout");
   redirect(`${IMAGES_PAGE}?saved=image`);
@@ -367,6 +446,11 @@ export async function saveImage(_prev: FormState, formData: FormData): Promise<F
 
 export async function saveVideo(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await isAuthed())) return { error: "Session expired. Sign in again." };
+
+  const target = field(formData, "target", 40) || "heroVideo";
+  if (targetImage(getSettings(), target) === null) {
+    return { error: "Unknown media slot." };
+  }
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {
@@ -379,32 +463,70 @@ export async function saveVideo(_prev: FormState, formData: FormData): Promise<F
     return { error: "Videos must be 120 MB or smaller." };
   }
 
-  mkdirSync(UPLOAD_DIR, { recursive: true });
-  const current = getSettings();
-  const previous = current.heroVideo;
-  const name = mediaName("heroVideo", "mp4");
-  const destination = join(UPLOAD_DIR, name);
-  const source = join(UPLOAD_DIR, `${name}.source`);
+  const raw = Buffer.from(await file.arrayBuffer());
+  const ext = VIDEO_EXT[file.type] ?? "mp4";
 
-  writeFileSync(source, Buffer.from(await file.arrayBuffer()));
-  const compressed = await compressVideo(source, destination);
+  // Compress locally when ffmpeg is available; on Vercel upload as-is.
+  let payload = raw;
+  let contentType = file.type;
+  if (ffmpegPath()) {
+    const name = mediaName(target, `${ext}.source`);
+    const source = join(UPLOAD_DIR, name);
+    const destination = join(UPLOAD_DIR, `${name}.out`);
+    try {
+      writeFileSync(source, raw);
+      const ok = await compressVideo(source, destination);
+      if (ok) {
+        payload = Buffer.from(readFileSync(destination));
+        contentType = "video/mp4";
+      }
+    } catch {
+      // Fall through and keep the original.
+    } finally {
+      try {
+        unlinkSync(source);
+      } catch {}
+      try {
+        unlinkSync(destination);
+      } catch {}
+    }
+  }
+
+  const current = getSettings();
+  const previous = targetImage(current, target);
+  const finalExt = contentType === "video/mp4" ? "mp4" : ext;
+  const name = mediaName(target, finalExt);
+  let url: string | null;
   try {
-    unlinkSync(source);
-  } catch {}
-  if (!compressed) {
+    url = await storeMedia(name, contentType, payload);
+  } catch {
+    return { error: "Upload failed — check the Vercel Blob token and try again." };
+  }
+  if (!url) {
     return {
       error:
-        "Video processing is not available on this machine, so the film was not saved.",
+        "No storage configured. Add BLOB_READ_WRITE_TOKEN to the environment.",
     };
   }
 
   try {
-    saveSettings({ heroVideo: `/uploads/${name}` });
+    if (target === "heroVideo") {
+      saveSettings({ heroVideo: url });
+    } else if (target.startsWith("project")) {
+      const index = projectIndexOf(target);
+      saveSettings({
+        projects: current.projects.map((project, i) =>
+          i === index ? { ...project, video: url as string } : project,
+        ),
+      });
+    } else {
+      saveSettings(withImage(current, target, ""));
+    }
   } catch {
-    removeUpload(`/uploads/${name}`);
+    await removeMedia(url);
     return { error: "The video could not be saved. Try again." };
   }
-  if (previous) removeUpload(previous);
+  if (previous && previous !== url) await removeMedia(previous);
 
   revalidatePath("/", "layout");
   redirect(`${IMAGES_PAGE}?saved=image`);
@@ -416,81 +538,102 @@ export async function clearImage(_prev: FormState, formData: FormData): Promise<
   const target = field(formData, "target", 40);
   const current = getSettings();
   const previous = targetImage(current, target);
-  if (previous === null) return { error: "Unknown image slot." };
+  if (previous === null) return { error: "Unknown media slot." };
+
+  const index = projectIndexOf(target);
+  const previousVideo =
+    index >= 0 ? (current.projects[index]?.video ?? "") : "";
 
   saveSettings(withImage(current, target, ""));
-  if (previous) removeUpload(previous);
+  if (previous) await removeMedia(previous);
+  if (previousVideo) await removeMedia(previousVideo);
   revalidatePath("/", "layout");
   redirect(`${IMAGES_PAGE}?saved=image`);
 }
 
+export async function setProjectMockup(formData: FormData): Promise<void> {
+  if (!(await isAuthed())) redirect("/portdevfolio");
+  const index = projectIndexOf(field(formData, "target", 40));
+  const mockup = formData.get("mockup") === "on";
+  if (index >= 0) {
+    const current = getSettings();
+    saveSettings({
+      projects: current.projects.map((project, i) =>
+        i === index ? { ...project, mockup } : project,
+      ),
+    });
+    revalidatePath("/", "layout");
+  }
+  redirect(`${IMAGES_PAGE}?saved=content`);
+}
+
 export async function deleteEnquiry(formData: FormData): Promise<void> {
-  if (!(await isAuthed())) redirect("/admin");
+  if (!(await isAuthed())) redirect("/portdevfolio");
   const id = field(formData, "id", 40);
   if (id) removeEnquiry(id);
-  revalidatePath("/admin");
-  redirect("/admin?saved=enquiry");
+  revalidatePath("/portdevfolio");
+  redirect("/portdevfolio?saved=enquiry");
 }
 
 export async function readEnquiries(): Promise<void> {
-  if (!(await isAuthed())) redirect("/admin");
+  if (!(await isAuthed())) redirect("/portdevfolio");
   markEnquiriesRead();
-  revalidatePath("/admin");
-  redirect("/admin?saved=enquiry");
+  revalidatePath("/portdevfolio");
+  redirect("/portdevfolio?saved=enquiry");
 }
 
 export async function resetStats(): Promise<void> {
-  if (!(await isAuthed())) redirect("/admin");
+  if (!(await isAuthed())) redirect("/portdevfolio");
   resetAnalytics();
-  revalidatePath("/admin");
-  redirect("/admin?saved=stats");
+  revalidatePath("/portdevfolio");
+  redirect("/portdevfolio?saved=stats");
 }
 
 export async function deleteEnquiryFrom(formData: FormData): Promise<void> {
-  if (!(await isAuthed())) redirect("/admin");
+  if (!(await isAuthed())) redirect("/portdevfolio");
   const id = field(formData, "id", 40);
   if (id) removeEnquiry(id);
-  revalidatePath("/admin");
-  redirect("/admin/enquiries?saved=enquiry");
+  revalidatePath("/portdevfolio");
+  redirect("/portdevfolio/enquiries?saved=enquiry");
 }
 
 export async function publishWords(formData: FormData): Promise<void> {
-  if (!(await isAuthed())) redirect("/admin");
+  if (!(await isAuthed())) redirect("/portdevfolio");
   const id = field(formData, "id", 40);
   if (id) approveTestimonial(id);
   revalidatePath("/");
-  revalidatePath("/admin/testimonials");
-  redirect("/admin/testimonials?saved=words");
+  revalidatePath("/portdevfolio/testimonials");
+  redirect("/portdevfolio/testimonials?saved=words");
 }
 
 export async function deleteWords(formData: FormData): Promise<void> {
-  if (!(await isAuthed())) redirect("/admin");
+  if (!(await isAuthed())) redirect("/portdevfolio");
   const id = field(formData, "id", 40);
   if (id) deleteTestimonial(id);
   revalidatePath("/");
-  revalidatePath("/admin/testimonials");
-  redirect("/admin/testimonials?saved=words");
+  revalidatePath("/portdevfolio/testimonials");
+  redirect("/portdevfolio/testimonials?saved=words");
 }
 
 export async function runBackup(): Promise<void> {
-  if (!(await isAuthed())) redirect("/admin");
+  if (!(await isAuthed())) redirect("/portdevfolio");
   const snapshot = createBackup();
-  revalidatePath("/admin/health");
-  redirect(`/admin/health?saved=${snapshot ? "backup" : "backup-failed"}`);
+  revalidatePath("/portdevfolio/health");
+  redirect(`/portdevfolio/health?saved=${snapshot ? "backup" : "backup-failed"}`);
 }
 
 export async function sweepUploads(): Promise<void> {
-  if (!(await isAuthed())) redirect("/admin");
+  if (!(await isAuthed())) redirect("/portdevfolio");
   const result = cleanUploads();
-  revalidatePath("/admin/health");
+  revalidatePath("/portdevfolio/health");
   revalidatePath("/", "layout");
-  redirect(`/admin/health?saved=clean&removed=${result.removed}`);
+  redirect(`/portdevfolio/health?saved=clean&removed=${result.removed}`);
 }
 
 export async function markEnquiryReadAction(formData: FormData): Promise<void> {
-  if (!(await isAuthed())) redirect("/admin");
+  if (!(await isAuthed())) redirect("/portdevfolio");
   const id = field(formData, "id", 40);
   if (id) markEnquiryRead(id);
-  revalidatePath("/admin/enquiries");
-  redirect(`/admin/enquiries/${id}`);
+  revalidatePath("/portdevfolio/enquiries");
+  redirect(`/portdevfolio/enquiries/${id}`);
 }

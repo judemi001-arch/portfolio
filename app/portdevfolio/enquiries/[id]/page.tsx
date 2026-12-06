@@ -8,7 +8,7 @@ import {
   deleteEnquiryFrom,
   isAuthed,
   markEnquiryReadAction,
-} from "@/app/admin/actions";
+} from "@/app/portdevfolio/actions";
 
 export const metadata: Metadata = {
   title: "Enquiry — Owner console",
@@ -32,7 +32,7 @@ function stamp(iso: string) {
 
 async function EnquiryView({ params }: { params: Promise<{ id: string }> }) {
   await connection();
-  if (!(await isAuthed())) redirect("/admin");
+  if (!(await isAuthed())) redirect("/portdevfolio");
 
   const { id } = await params;
   const enquiry = getEnquiries().find((item) => item.id === id);
@@ -43,7 +43,7 @@ async function EnquiryView({ params }: { params: Promise<{ id: string }> }) {
         <p className="admin__error" role="alert">
           That enquiry is no longer here. It may have been deleted.
         </p>
-        <Link className="btn" href="/admin/enquiries">
+        <Link className="btn" href="/portdevfolio/enquiries">
           <span>Back to enquiries</span>
         </Link>
       </div>
@@ -55,7 +55,7 @@ async function EnquiryView({ params }: { params: Promise<{ id: string }> }) {
       <div className="admin__head">
         <div>
           <p className="mono eyebrow">
-            <Link href="/admin/enquiries">Enquiries</Link> —{" "}
+            <Link href="/portdevfolio/enquiries">Enquiries</Link> —{" "}
             {enquiry.read ? "Read" : "New"}
           </p>
           <h1 className="admin__title">{enquiry.name}</h1>
@@ -94,7 +94,7 @@ async function EnquiryView({ params }: { params: Promise<{ id: string }> }) {
             </button>
           </form>
         )}
-        <Link className="admin__link-btn" href="/admin/enquiries">
+        <Link className="admin__link-btn" href="/portdevfolio/enquiries">
           Back to the list
         </Link>
       </div>

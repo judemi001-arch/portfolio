@@ -27,6 +27,7 @@
 /.shots$s.png
 /dev-server.log
 /backups
+/data/admin-credentials.json
 
 # debug
 npm-debug.log*

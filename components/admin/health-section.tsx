@@ -1,6 +1,6 @@
 "use client";
 
-import { runBackup, sweepUploads } from "@/app/admin/actions";
+import { runBackup, sweepUploads } from "@/app/portdevfolio/actions";
 import type { HealthCheck } from "@/lib/health";
 import type { Backup } from "@/lib/maintenance";
 

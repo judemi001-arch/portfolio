@@ -12,7 +12,7 @@ import { siteHealth, uploadsUsage } from "@/lib/health";
 import { getEnquiries } from "@/lib/enquiries";
 import { getTestimonials } from "@/lib/testimonials";
 import { dataSize, listBackups } from "@/lib/maintenance";
-import { isAuthed } from "@/app/admin/actions";
+import { isAuthed } from "@/app/portdevfolio/actions";
 
 function dayLabel(iso: string) {
   const date = new Date(`${iso}T00:00:00`);

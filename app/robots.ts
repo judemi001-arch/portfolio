@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/url";
 
-const PRIVATE_PATHS = ["/admin", "/api/", "/preview", "/words/*"];
+const PRIVATE_PATHS = ["/portdevfolio", "/api/", "/preview", "/words/*"];
 
 // Search and AI crawlers get the same policy as everyone else: public pages only.
 const PUBLIC_CRAWLERS = [

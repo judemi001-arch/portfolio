@@ -20,12 +20,33 @@ function text(formData: FormData, key: string, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+// In-memory throttle against form spam bots: 3 enquiries per 10 min per IP.
+const enquiryAttempts = new Map<string, { count: number; until: number }>();
+function enquiryThrottled(ip: string): boolean {
+  const now = Date.now();
+  const entry = enquiryAttempts.get(ip);
+  if (!entry || entry.until < now) {
+    enquiryAttempts.set(ip, { count: 1, until: now + 10 * 60 * 1000 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > 3;
+}
+
 export async function submitEnquiry(
   _prev: EnquiryState,
   formData: FormData,
 ): Promise<EnquiryState> {
   if (text(formData, "honeypot", 80)) {
     return { sent: true };
+  }
+
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
+  if (enquiryThrottled(ip)) {
+    return {
+      error: "You have sent several messages recently. Please try again in a few minutes.",
+    };
   }
 
   const name = text(formData, "name", 80);
@@ -57,7 +78,7 @@ let enquiry;
  console.error("Enquiry saved, but the email notification failed:", error);
  }
 
-  revalidatePath("/admin");
+  revalidatePath("/portdevfolio");
   return { sent: true };
 }
 
@@ -94,7 +115,7 @@ export async function submitTestimonial(
 
   try {
     const { id, token } = addTestimonial({ name, role, quote, email });
-    revalidatePath("/admin/testimonials");
+    revalidatePath("/portdevfolio/testimonials");
     return { ok: true, editUrl: `${await origin()}/words/${id}?token=${token}` };
   } catch {
     return { error: "That could not be saved. Please try again in a moment." };
@@ -124,6 +145,6 @@ export async function editTestimonial(
   }
 
   revalidatePath("/");
-  revalidatePath("/admin/testimonials");
+  revalidatePath("/portdevfolio/testimonials");
   return { ok: true };
 }

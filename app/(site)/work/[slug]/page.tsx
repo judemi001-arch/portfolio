@@ -5,6 +5,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getSettings } from "@/lib/settings";
+import { projectMedia } from "@/lib/project-media";
 import {
   keywords,
   privateMetadata,
@@ -12,6 +13,8 @@ import {
   workProjectGraph,
 } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ProjectMock } from "@/components/project-mocks";
+import { ProjectVideo } from "@/components/project-video";
 
 export async function generateMetadata({
   params,
@@ -62,17 +65,22 @@ async function ProjectView({ params }: { params: Promise<{ slug: string }> }) {
       </header>
 
       <div className="project-page__frame">
-        {project.image ? (
-          <Image
-            src={project.image}
-            alt={`${project.title} — project image`}
-            fill
-            priority
-            sizes="100vw"
-          />
-        ) : (
-          <div className="study study--2" />
-        )}
+        {(() => {
+          const media = projectMedia(project);
+          if (media.kind === "image")
+            return (
+              <Image
+                src={media.src}
+                alt={`${project.title} — project image`}
+                fill
+                priority
+                sizes="(max-width: 1200px) 100vw, 1200px"
+              />
+            );
+          if (media.kind === "video")
+            return <ProjectVideo src={media.src} project={project} />;
+          return <ProjectMock project={project} variant="full" />;
+        })()}
       </div>
 
       {paragraphs.length > 0 ? (

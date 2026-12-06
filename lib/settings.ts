@@ -14,6 +14,8 @@ export type Project = {
   summary: string;
   body: string;
   image: string;
+  video: string;
+  mockup: boolean;
 };
 
 export function projectSlug(title: string, fallback: string) {
@@ -102,6 +104,8 @@ const defaultProjects: Project[] = [
     summary:
       "A complete identity system — wordmark, type scale, tokens and components — proving one language can hold a brand across web and product.",
     image: "",
+    video: "",
+    mockup: false,
   },
   {
     title: "Kiln",
@@ -111,6 +115,8 @@ const defaultProjects: Project[] = [
     summary:
       "A storefront where product storytelling sets the buying pace: photography, editorial spacing and a checkout that stays out of the way.",
     image: "",
+    video: "",
+    mockup: false,
   },
   {
     title: "Morrow",
@@ -120,6 +126,8 @@ const defaultProjects: Project[] = [
     summary:
       "A dense product interface made legible — hierarchy, empty states, form behaviour and accessibility treated as part of the visual design.",
     image: "",
+    video: "",
+    mockup: false,
   },
   {
     title: "Vessel",
@@ -129,6 +137,8 @@ const defaultProjects: Project[] = [
     summary:
       "An editorial site built on typographic scale, deliberate pacing and motion that confirms a decision rather than performs for attention.",
     image: "",
+    video: "",
+    mockup: false,
   },
 ];
 
@@ -275,6 +285,8 @@ function normaliseProjects(raw: unknown): Project[] {
         summary: clean(item.summary, "", 400),
         body: clean(item.body, "", 4000),
         image: optional(item.image, 300),
+        video: optional(item.video, 300),
+        mockup: item.mockup === true,
       };
     });
 }

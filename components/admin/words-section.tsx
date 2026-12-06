@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteWords, publishWords } from "@/app/admin/actions";
+import { deleteWords, publishWords } from "@/app/portdevfolio/actions";
 import type { Testimonial } from "@/lib/testimonials";
 
 const MONTHS = [

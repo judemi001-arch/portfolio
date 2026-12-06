@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Image from "next/image";
-import { clearImage, saveImage, type FormState } from "@/app/admin/actions";
+import { clearImage, saveImage, type FormState } from "@/app/portdevfolio/actions";
 
 const ASPECT = 16 / 10;
 const OUT_WIDTH = 2400;
