@@ -1,0 +1,149 @@
+{
+  "name": "Khalifa!!",
+  "tagline": "Digital experiences. Engineered with intention.",
+  "description": "Khalifa!! is an independent digital studio designing and engineering premium websites, product interfaces and brand systems.",
+  "email": "hello@khalifa.studio",
+  "phone": "",
+  "whatsapp": "2348038273488",
+  "location": "Independent · Working worldwide",
+  "eyebrow": "Khalifa!! — Independent digital studio",
+  "heroTitle": "Digital experiences,\r\nengineered with\r\nintention.",
+  "heroLede": "We design and build premium websites, product interfaces and digital identities for brands that take their presence seriously.",
+  "heroImage": "",
+  "heroVideo": "/uploads/hero-film-2026-12-05-2027-299ef3.mp4",
+  "workTitle": "Work that earns\r\nits place.",
+  "workNote": "Self-initiated projects across brand, product and web.",
+  "studioTitle": "A small studio with an outsized standard.",
+  "studioBody": "Khalifa!! is an independent digital studio designing and engineering websites and digital products. We work where editorial design meets precise front-end engineering — building experiences that feel considered, move beautifully and perform properly.\r\n\r\nWe take on a focused number of projects, working directly with the people who own the outcome. No layers of account management, no work that exists only in a presentation deck. Just a tight team, a clear process and a high standard applied from the first sketch to the final build.",
+  "studioImage": "",
+  "studioImages": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "capabilitiesIntro": "Six disciplines, one continuous process — from positioning and identity through to interface design and production engineering.",
+  "capabilities": [
+    {
+      "title": "Brand systems",
+      "copy": "Identity, art direction and typography built as a coherent system — not a logo and a colour swatch."
+    },
+    {
+      "title": "Web experiences",
+      "copy": "Editorial websites designed and engineered in equal measure, from first sketch to production build."
+    },
+    {
+      "title": "Product interfaces",
+      "copy": "Clear, considered interfaces for products that people return to — flows, states and design systems that hold up."
+    },
+    {
+      "title": "E-commerce",
+      "copy": "Storefronts that treat the buying experience as part of the brand, engineered for speed and conversion."
+    },
+    {
+      "title": "Motion & interaction",
+      "copy": "Purposeful movement, restrained transitions and detail that rewards attention without demanding it."
+    },
+    {
+      "title": "Platforms & portals",
+      "copy": "Content-managed platforms, client portals and dashboards built on a foundation that can grow."
+    }
+  ],
+  "engagementsIntro": "Most work starts as one of these. If your project sits between them, say so — the shape is decided with you, not for you.",
+  "engagements": [
+    {
+      "title": "Website",
+      "copy": "A complete marketing site — positioning, design, copy direction and build. For studios, consultancies and small teams who need one place to send everyone.",
+      "detail": "Usually 4–8 weeks"
+    },
+    {
+      "title": "Product interface",
+      "copy": "A digital product, dashboard or internal tool designed and engineered together. Clear flows, sensible states and room to grow without a rebuild.",
+      "detail": "Usually 6–12 weeks"
+    },
+    {
+      "title": "Brand system",
+      "copy": "The identity behind the screens: marks, type, colour, photography direction and the rules that keep it consistent as the business grows.",
+      "detail": "Usually 3–6 weeks"
+    }
+  ],
+  "faqsIntro": "The questions that come up most often, answered plainly.",
+  "faqs": [
+    {
+      "q": "How does a project start?",
+      "a": "You send a short note about what you are building and what it needs to do. We reply personally, usually within two working days, with a few questions and a suggested next step — a call or a written proposal."
+    },
+    {
+      "q": "What do you need from me?",
+      "a": "A clear sense of the business and one person who can make decisions. We handle the design and build; you bring the context, the content and honest feedback at each stage."
+    },
+    {
+      "q": "Will I be able to update the site myself?",
+      "a": "Yes. You have substantial control over the words, the images and the order they appear in, and you keep that control after launch. Nothing has to come back through us for a routine change."
+    },
+    {
+      "q": "What does it cost?",
+      "a": "Every project is priced from its scope, not a menu. After a short conversation you receive a fixed fee, a written scope and a schedule — no hourly surprises."
+    },
+    {
+      "q": "What happens after launch?",
+      "a": "You get documentation, the keys and a clean handover. If you want ongoing improvements, we offer a light monthly arrangement; if not, the site is yours to run."
+    }
+  ],
+  "ctaTitle": "Let's make something deliberate.",
+  "ctaNote": "Tell us what you are building, who it is for and when it needs to exist. We reply to every serious enquiry personally, usually within two working days.",
+  "projects": [
+    {
+      "title": "Atlas",
+      "discipline": "Brand system · Platform",
+      "summary": "A complete identity system — wordmark, type scale, tokens and components — proving one language can hold a brand across web and product.",
+      "image": "/uploads/project0-1796496337920.png"
+    },
+    {
+      "title": "Kiln",
+      "discipline": "E-commerce · Art direction",
+      "summary": "A storefront where product storytelling sets the buying pace: photography, editorial spacing and a checkout that stays out of the way.",
+      "image": ""
+    },
+    {
+      "title": "Morrow",
+      "discipline": "Product design · Design system",
+      "summary": "A dense product interface made legible — hierarchy, empty states, form behaviour and accessibility treated as part of the visual design.",
+      "image": ""
+    },
+    {
+      "title": "Vessel",
+      "discipline": "Web experience · Motion",
+      "summary": "An editorial site built on typographic scale, deliberate pacing and motion that confirms a decision rather than performs for attention.",
+      "image": "/uploads/project3-1796496363769.jpg"
+    }
+  ],
+  "nav": [
+    {
+      "label": "Work",
+      "href": "#work"
+    },
+    {
+      "label": "Studio",
+      "href": "#studio"
+    },
+    {
+      "label": "Capabilities",
+      "href": "#capabilities"
+    },
+    {
+      "label": "Process",
+      "href": "#process"
+    }
+  ],
+  "socials": [
+    {
+      "label": "whatsapp",
+      "href": "https://wa.me/2348038273488"
+    }
+  ]
+}

@@ -1,0 +1,877 @@
+"use client";
+
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  clearImage,
+  login,
+  logout,
+  resetStats,
+  saveImage,
+  saveSite,
+  saveVideo,
+  type FormState,
+} from "@/app/admin/actions";
+import type { HealthCheck } from "@/lib/health";
+import type { Enquiry } from "@/lib/enquiries";
+import type { Settings } from "@/lib/settings";
+import type { Testimonial } from "@/lib/testimonials";
+import type { Backup } from "@/lib/maintenance";
+import { HeroImageSlot } from "@/components/admin/hero-image-slot";
+import { EnquiriesSection } from "@/components/admin/enquiries-section";
+import { WordsSection } from "@/components/admin/words-section";
+import { HealthSection } from "@/components/admin/health-section";
+import { TrafficSection, type TrafficView } from "@/components/admin/traffic-section";
+
+const initial: FormState = {};
+
+export type AdminSection =
+  | "overview"
+  | "enquiries"
+  | "words"
+  | "traffic"
+  | "health"
+  | "copy"
+  | "offering"
+  | "work"
+  | "images"
+  | "navigation";
+
+type AnalyticsView = TrafficView & {
+  updatedAt: string | null;
+};
+
+const TABS: { key: AdminSection; label: string; href: string }[] = [
+  { key: "overview", label: "Overview", href: "/admin" },
+  { key: "enquiries", label: "Enquiries", href: "/admin/enquiries" },
+  { key: "words", label: "Words", href: "/admin/testimonials" },
+  { key: "traffic", label: "Traffic", href: "/admin/traffic" },
+  { key: "health", label: "Health", href: "/admin/health" },
+  { key: "copy", label: "Copy", href: "/admin/copy" },
+  { key: "offering", label: "Offering", href: "/admin/offering" },
+  { key: "work", label: "Work", href: "/admin/work" },
+  { key: "images", label: "Images", href: "/admin/images" },
+  { key: "navigation", label: "Navigation", href: "/admin/navigation" },
+];
+
+const HEADS: Record<AdminSection, { title: string; lede: string }> = {
+  overview: {
+    title: "Studio control",
+    lede: "Enquiries, traffic and the state of the site.",
+  },
+  enquiries: {
+    title: "Enquiries",
+    lede: "Every message sent through the site, newest first.",
+  },
+  words: {
+    title: "Words",
+    lede: "Read what people send before anything is published.",
+  },
+  traffic: {
+    title: "Traffic",
+    lede: "How many people came, and where they came from.",
+  },
+  health: {
+    title: "Health",
+    lede: "Checks, storage, backups and tidying up.",
+  },
+  copy: {
+    title: "Site copy",
+    lede: "Identity, contact details, social links and every word on the homepage.",
+  },
+  offering: {
+    title: "Offering",
+    lede: "Services, ways to work and the questions people ask.",
+  },
+  work: {
+    title: "Work",
+    lede: "The project list. Images for each project live in the Images area.",
+  },
+  images: {
+    title: "Images",
+    lede: "Upload, replace or remove pictures and the opening film.",
+  },
+  navigation: {
+    title: "Navigation",
+    lede: "The labels and links in the header, the phone menu and the footer.",
+  },
+};
+
+function Submit({ label, pendingLabel }: { label: string; pendingLabel: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button className="btn btn--solid" type="submit" disabled={pending}>
+      <span>{pending ? pendingLabel : label}</span>
+    </button>
+  );
+}
+
+const MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+// Built by hand: locale formatting differs between the server and the browser
+// and causes hydration mismatches.
+function formatDate(iso: string) {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = MONTHS[date.getMonth()];
+  const time = `${String(date.getHours()).padStart(2, "0")}:${String(
+    date.getMinutes(),
+  ).padStart(2, "0")}`;
+  return `${day} ${month} ${date.getFullYear()}, ${time}`;
+}
+
+function MediaSlot({
+  target,
+  label,
+  hint,
+  current,
+  video = false,
+}: {
+  target: string;
+  label: string;
+  hint: string;
+  current: string;
+  video?: boolean;
+}) {
+  const action = video ? saveVideo : saveImage;
+  const [uploadState, uploadAction] = useActionState(action, initial);
+  const [clearState, clearAction] = useActionState(clearImage, initial);
+
+  return (
+    <div className="admin__image">
+      <div className="admin__image-preview" data-empty={!current}>
+        {current ? (
+          video ? (
+            <video src={current} muted loop playsInline autoPlay preload="metadata" />
+          ) : (
+            <Image src={current} alt="" fill sizes="132px" />
+          )
+        ) : (
+          <span className="mono">Nothing yet</span>
+        )}
+      </div>
+      <div className="admin__image-body">
+        <h4>{label}</h4>
+        <p className="admin__hint">{hint}</p>
+        <form action={uploadAction} className="admin__image-form">
+          <input type="hidden" name="target" value={target} />
+          <input
+            type="file"
+            name="file"
+            accept={video ? "video/mp4,video/webm,video/quicktime" : "image/*"}
+            required
+          />
+          <Submit label="Upload" pendingLabel="Processing…" />
+        </form>
+        {uploadState.error ? (
+          <p className="admin__error" role="alert">
+            {uploadState.error}
+          </p>
+        ) : null}
+        {current ? (
+          <form action={clearAction}>
+            <input type="hidden" name="target" value={target} />
+            <button className="admin__link-btn" type="submit">
+              Remove
+            </button>
+          </form>
+        ) : null}
+        {clearState.error ? (
+          <p className="admin__error" role="alert">
+            {clearState.error}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function AdminPanel({
+  settings,
+  authed,
+  saved,
+  analytics,
+  health,
+  updatedAt,
+  enquiries,
+  words,
+  backups,
+  uploads,
+  dataSize,
+  removed,
+  section = "overview",
+}: {
+  settings: Settings;
+  authed: boolean;
+  saved?: string;
+  removed?: string;
+  analytics: AnalyticsView;
+  health: HealthCheck[];
+  updatedAt: string | null;
+  enquiries: Enquiry[];
+  words: Testimonial[];
+  backups: Backup[];
+  uploads: { files: number; bytes: number };
+  dataSize: number;
+  section?: AdminSection;
+}) {
+  const [loginState, loginAction] = useActionState(login, initial);
+  const [saveState, saveAction] = useActionState(saveSite, initial);
+
+  if (!authed) {
+    return (
+      <form className="admin__login" action={loginAction}>
+        <p className="mono eyebrow">Owner access</p>
+        <h1 className="admin__title">Sign in</h1>
+        <p className="admin__lede">
+          Manage the studio identity, website content, imagery and analytics.
+        </p>
+        <label className="admin__field">
+          <span>Admin password</span>
+          <input
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            required
+            autoFocus
+          />
+        </label>
+        {loginState.error ? (
+          <p className="admin__error" role="alert">
+            {loginState.error}
+          </p>
+        ) : null}
+        <Submit label="Sign in" pendingLabel="Checking…" />
+      </form>
+    );
+  }
+
+  const healthy = health.filter((item) => item.ok).length;
+  const navRows = [
+    ...settings.nav,
+    ...Array.from({ length: Math.max(0, 8 - settings.nav.length) }, () => ({
+      label: "",
+      href: "",
+    })),
+  ];
+  const socialRows = [
+    ...settings.socials,
+    ...Array.from({ length: Math.max(0, 6 - settings.socials.length) }, () => ({
+      label: "",
+      href: "",
+    })),
+  ];
+  const head = HEADS[section];
+
+  return (
+    <div className="admin__panel">
+      {saved ? (
+        <p className="admin__ok admin__banner" role="status">
+          {saved === "image"
+            ? "Media saved and published."
+            : saved === "stats"
+              ? "Visit statistics reset."
+              : saved === "enquiry"
+                ? "Enquiry list updated."
+                : saved === "words"
+                  ? "Words updated. The homepage reflects it now."
+                  : saved === "backup"
+                    ? "Backup finished. Records and uploads are copied."
+                    : saved === "backup-failed"
+                      ? "The backup could not be written. Check the folder permissions."
+                      : saved === "clean"
+                        ? `Tidy-up finished${removed ? ` — ${removed} unused file${removed === "1" ? "" : "s"} removed` : " — nothing needed removing"}.`
+                        : "Changes saved and live on the site."}
+        </p>
+      ) : null}
+
+      <div className="admin__head">
+        <div>
+          <p className="mono eyebrow">Owner console</p>
+          <h1 className="admin__title">{head.title}</h1>
+          <p className="admin__lede">
+            {head.lede} Last saved {formatDate(updatedAt ?? "")}.
+          </p>
+        </div>
+        <form action={logout}>
+          <button className="btn" type="submit">
+            <span>Sign out</span>
+          </button>
+        </form>
+      </div>
+
+      <nav className="admin__tabs" aria-label="Console sections">
+        {TABS.map((tab) => (
+          <a
+            key={tab.key}
+            href={tab.href}
+            aria-current={section === tab.key ? "page" : undefined}
+          >
+            {tab.label}
+          </a>
+        ))}
+      </nav>
+
+      {section === "overview" ? (
+        <>
+          <div className="admin__stats">
+            <div className="admin__stat">
+              <span className="admin__stat-label">Page views</span>
+              <strong>{analytics.views.toLocaleString()}</strong>
+            </div>
+            <div className="admin__stat">
+              <span className="admin__stat-label">Today</span>
+              <strong>{analytics.today}</strong>
+            </div>
+            <div className="admin__stat">
+              <span className="admin__stat-label">Last 7 days</span>
+              <strong>{analytics.week}</strong>
+            </div>
+            <div className="admin__stat">
+              <span className="admin__stat-label">Last visit</span>
+              <strong className="admin__stat-small">
+                {formatDate(analytics.lastVisit)}
+              </strong>
+            </div>
+          </div>
+
+          <div className="admin__grid">
+            <div className="admin__card">
+              <div className="admin__card-head">
+                <h3>Site health</h3>
+                <span className="mono">
+                  {healthy}/{health.length} checks passing
+                </span>
+              </div>
+              <ul className="admin__health">
+                {health.map((check) => (
+                  <li key={check.label} data-ok={check.ok}>
+                    <span className="admin__dot" aria-hidden="true" />
+                    <span className="admin__health-label">{check.label}</span>
+                    <span className="admin__health-detail">{check.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="admin__card">
+              <div className="admin__card-head">
+                <h3>Traffic detail</h3>
+                <span className="mono">First-party, cookie-free</span>
+              </div>
+              <p className="admin__hint">Top referrers</p>
+              <ul className="admin__list">
+                {analytics.referrers.length > 0 ? (
+                  analytics.referrers.map(([name, count]) => (
+                    <li key={name}>
+                      <span>{name}</span>
+                      <span className="mono">{count}</span>
+                    </li>
+                  ))
+                ) : (
+                  <li>
+                    <span>No visits recorded yet</span>
+                  </li>
+                )}
+              </ul>
+              <p className="admin__hint">Pages</p>
+              <ul className="admin__list">
+                {analytics.paths.length > 0 ? (
+                  analytics.paths.map(([name, count]) => (
+                    <li key={name}>
+                      <span>{name}</span>
+                      <span className="mono">{count}</span>
+                    </li>
+                  ))
+                ) : (
+                  <li>
+                    <span>No pages recorded yet</span>
+                  </li>
+                )}
+              </ul>
+              <form action={resetStats} className="admin__reset">
+                <button className="admin__link-btn" type="submit">
+                  Reset visit statistics
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div className="admin__jump">
+            <Link className="admin__jump-card" href="/admin/enquiries">
+              <span className="admin__stat-label">Enquiries</span>
+              <strong>{enquiries.filter((item) => !item.read).length}</strong>
+              <span className="admin__hint">
+                new of {enquiries.length} in total
+              </span>
+            </Link>
+            <Link className="admin__jump-card" href="/admin/testimonials">
+              <span className="admin__stat-label">Words</span>
+              <strong>
+                {words.filter((item) => item.status === "pending").length}
+              </strong>
+              <span className="admin__hint">
+                waiting to be published
+              </span>
+            </Link>
+            <Link className="admin__jump-card" href="/admin/health">
+              <span className="admin__stat-label">Backups</span>
+              <strong>{backups.length}</strong>
+              <span className="admin__hint">
+                {backups.length > 0 ? "kept, newest first" : "none made yet"}
+              </span>
+            </Link>
+          </div>
+
+          <p className="admin__hint admin__reference">
+            Want to see every loading, empty, success and error message the site
+            can show?{" "}
+            <a href="/preview" target="_blank" rel="noreferrer">
+              Open the state reference
+            </a>
+            .
+          </p>
+        </>
+      ) : null}
+
+      {section === "enquiries" ? <EnquiriesSection enquiries={enquiries} /> : null}
+
+      {section === "words" ? <WordsSection words={words} /> : null}
+
+      {section === "traffic" ? <TrafficSection traffic={analytics} /> : null}
+
+      {section === "health" ? (
+        <HealthSection
+          health={health}
+          uploads={uploads}
+          backups={backups}
+          dataSize={dataSize}
+        />
+      ) : null}
+
+      {section === "copy" ? (
+        <form className="admin__form" action={saveAction}>
+          <input type="hidden" name="page" value="copy" />
+          <div className="admin__fields">
+            <h2 className="admin__section-title">Identity</h2>
+            <p className="admin__hint">
+              The studio name, tagline and the description search engines show.
+            </p>
+            <label className="admin__field">
+              <span>Studio name</span>
+              <input name="name" defaultValue={settings.name} required maxLength={80} />
+            </label>
+            <label className="admin__field">
+              <span>Tagline</span>
+              <input name="tagline" defaultValue={settings.tagline} maxLength={160} />
+            </label>
+            <label className="admin__field admin__field--wide">
+              <span>Search description</span>
+              <textarea name="description" defaultValue={settings.description} rows={3} maxLength={400} />
+            </label>
+            <label className="admin__field admin__field--wide">
+              <span>Hero eyebrow</span>
+              <input name="eyebrow" defaultValue={settings.eyebrow} maxLength={120} />
+            </label>
+          </div>
+
+          <div className="admin__fields">
+            <h2 className="admin__section-title">Contact details</h2>
+            <p className="admin__hint">
+              Where people reach you. The WhatsApp number powers the floating
+              chat button; leave it blank to hide that button.
+            </p>
+            <label className="admin__field">
+              <span>Business email</span>
+              <input type="email" name="email" defaultValue={settings.email} required maxLength={160} />
+            </label>
+            <label className="admin__field">
+              <span>Phone</span>
+              <input type="tel" name="phone" defaultValue={settings.phone} maxLength={60} />
+            </label>
+            <label className="admin__field">
+              <span>WhatsApp number</span>
+              <input
+                name="whatsapp"
+                defaultValue={settings.whatsapp}
+                maxLength={60}
+                placeholder="e.g. 2348012345678"
+              />
+              <small>International format, digits only.</small>
+            </label>
+            <label className="admin__field">
+              <span>Studio line</span>
+              <input name="location" defaultValue={settings.location} maxLength={120} />
+            </label>
+          </div>
+
+          <div className="admin__fields admin__fields--rows">
+            <h2 className="admin__section-title">Social links</h2>
+            <p className="admin__hint">
+              Up to six links, shown in the footer. Empty rows are ignored.
+            </p>
+            {socialRows.map((social, i) => (
+              <div className="admin__row" key={i}>
+                <input
+                  name={`socialLabel-${i}`}
+                  defaultValue={social.label}
+                  placeholder="Label (e.g. Instagram)"
+                  maxLength={30}
+                />
+                <input
+                  name={`socialHref-${i}`}
+                  defaultValue={social.href}
+                  placeholder="https://…"
+                  maxLength={200}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="admin__fields">
+            <h2 className="admin__section-title">Homepage copy</h2>
+            <p className="admin__hint">
+              Every heading and paragraph on the homepage. Write in plain
+              sentences; blank paragraphs are left out automatically.
+            </p>
+            <label className="admin__field admin__field--wide">
+              <span>Hero headline</span>
+              <textarea name="heroTitle" defaultValue={settings.heroTitle} rows={3} maxLength={240} />
+              <small>One line per row. The last line is styled in italic.</small>
+            </label>
+            <label className="admin__field admin__field--wide">
+              <span>Hero introduction</span>
+              <textarea name="heroLede" defaultValue={settings.heroLede} rows={3} maxLength={400} />
+            </label>
+            <label className="admin__field">
+              <span>Work heading</span>
+              <textarea name="workTitle" defaultValue={settings.workTitle} rows={2} maxLength={160} />
+            </label>
+            <label className="admin__field">
+              <span>Work note</span>
+              <textarea name="workNote" defaultValue={settings.workNote} rows={2} maxLength={300} />
+            </label>
+            <label className="admin__field">
+              <span>Studio heading</span>
+              <textarea name="studioTitle" defaultValue={settings.studioTitle} rows={2} maxLength={200} />
+            </label>
+            <label className="admin__field admin__field--wide">
+              <span>Studio introduction</span>
+              <textarea name="studioBody" defaultValue={settings.studioBody} rows={6} maxLength={2000} />
+              <small>Separate paragraphs with a blank line.</small>
+            </label>
+            <label className="admin__field admin__field--wide">
+              <span>Capabilities introduction</span>
+              <textarea name="capabilitiesIntro" defaultValue={settings.capabilitiesIntro} rows={3} maxLength={400} />
+            </label>
+            <label className="admin__field">
+              <span>Contact heading</span>
+              <textarea name="ctaTitle" defaultValue={settings.ctaTitle} rows={2} maxLength={160} />
+            </label>
+            <label className="admin__field">
+              <span>Contact note</span>
+              <textarea name="ctaNote" defaultValue={settings.ctaNote} rows={3} maxLength={400} />
+            </label>
+          </div>
+
+          <div className="admin__actions">
+            <Submit label="Save changes" pendingLabel="Saving…" />
+            {saveState.error ? (
+              <p className="admin__error" role="alert">
+                {saveState.error}
+              </p>
+            ) : null}
+          </div>
+        </form>
+      ) : null}
+
+      {section === "offering" ? (
+        <form className="admin__form" action={saveAction}>
+          <input type="hidden" name="page" value="offering" />
+          <div className="admin__fields">
+            <h2 className="admin__section-title">Services</h2>
+            <p className="admin__hint">
+              The six disciplines. They fill the capabilities list and the
+              scrolling strip under the opening screen.
+            </p>
+            {settings.capabilities.map((cap, i) => (
+              <div className="admin__pair" key={i}>
+                <label className="admin__field">
+                  <span>Capability {i + 1}</span>
+                  <input name={`capTitle-${i}`} defaultValue={cap.title} maxLength={60} />
+                </label>
+                <label className="admin__field">
+                  <span>Description</span>
+                  <textarea name={`capCopy-${i}`} defaultValue={cap.copy} rows={2} maxLength={400} />
+                </label>
+              </div>
+            ))}
+          </div>
+
+          <div className="admin__fields">
+            <h2 className="admin__section-title">Ways to work</h2>
+            <p className="admin__hint">
+              The packages and their durations. Edit a duration here and the site
+              updates — nothing is fixed in the code.
+            </p>
+            <label className="admin__field admin__field--wide">
+              <span>Section introduction</span>
+              <textarea
+                name="engagementsIntro"
+                defaultValue={settings.engagementsIntro}
+                rows={3}
+                maxLength={400}
+              />
+            </label>
+            {settings.engagements.map((item, i) => (
+              <div className="admin__pair" key={i}>
+                <label className="admin__field">
+                  <span>Package {i + 1} name</span>
+                  <input
+                    name={`engagementTitle-${i}`}
+                    defaultValue={item.title}
+                    maxLength={80}
+                  />
+                </label>
+                <label className="admin__field">
+                  <span>Duration line</span>
+                  <input
+                    name={`engagementDetail-${i}`}
+                    defaultValue={item.detail}
+                    maxLength={80}
+                    placeholder="e.g. Usually 4–8 weeks"
+                  />
+                </label>
+                <label className="admin__field admin__field--wide">
+                  <span>Description</span>
+                  <textarea
+                    name={`engagementCopy-${i}`}
+                    defaultValue={item.copy}
+                    rows={3}
+                    maxLength={600}
+                  />
+                </label>
+              </div>
+            ))}
+          </div>
+
+          <div className="admin__fields">
+            <h2 className="admin__section-title">Questions</h2>
+            <p className="admin__hint">
+              The questions and answers at the bottom of the page. Leave a row
+              blank to remove it.
+            </p>
+            <label className="admin__field admin__field--wide">
+              <span>Section introduction</span>
+              <textarea
+                name="faqsIntro"
+                defaultValue={settings.faqsIntro}
+                rows={2}
+                maxLength={300}
+              />
+            </label>
+            {[
+              ...settings.faqs,
+              ...Array.from(
+                { length: Math.max(0, 8 - settings.faqs.length) },
+                () => ({ q: "", a: "" }),
+              ),
+            ].map((item, i) => (
+              <div className="admin__pair" key={i}>
+                <label className="admin__field admin__field--wide">
+                  <span>Question {i + 1}</span>
+                  <input
+                    name={`faqQuestion-${i}`}
+                    defaultValue={item.q}
+                    maxLength={200}
+                  />
+                </label>
+                <label className="admin__field admin__field--wide">
+                  <span>Answer</span>
+                  <textarea
+                    name={`faqAnswer-${i}`}
+                    defaultValue={item.a}
+                    rows={3}
+                    maxLength={1200}
+                  />
+                </label>
+              </div>
+            ))}
+          </div>
+
+          <div className="admin__actions">
+            <Submit label="Save changes" pendingLabel="Saving…" />
+            {saveState.error ? (
+              <p className="admin__error" role="alert">
+                {saveState.error}
+              </p>
+            ) : null}
+          </div>
+        </form>
+      ) : null}
+
+      {section === "work" ? (
+        <form className="admin__form" action={saveAction}>
+          <input type="hidden" name="page" value="work" />
+          <div className="admin__fields">
+            <h2 className="admin__section-title">Projects</h2>
+            <p className="admin__hint">
+              Four project slots: name, discipline, a short summary and the
+              longer story behind it. Images for each slot are uploaded on the
+              Images page. The page address is made from the name; leave it
+              alone unless you have a reason.
+            </p>
+            {settings.projects.map((project, i) => (
+              <div className="admin__pair" key={i}>
+                <label className="admin__field">
+                  <span>Project {i + 1} name</span>
+                  <input name={`projectTitle-${i}`} defaultValue={project.title} maxLength={80} />
+                </label>
+                <label className="admin__field">
+                  <span>Discipline</span>
+                  <input name={`projectDiscipline-${i}`} defaultValue={project.discipline} maxLength={120} />
+                </label>
+                <label className="admin__field admin__field--wide">
+                  <span>Summary</span>
+                  <textarea name={`projectSummary-${i}`} defaultValue={project.summary} rows={2} maxLength={400} />
+                </label>
+                <label className="admin__field admin__field--wide">
+                  <span>The full story</span>
+                  <textarea
+                    name={`projectBody-${i}`}
+                    defaultValue={project.body}
+                    rows={5}
+                    maxLength={4000}
+                    placeholder="What the brief was, what you made, what changed. Empty lines split paragraphs."
+                  />
+                </label>
+                <label className="admin__field">
+                  <span>Page address</span>
+                  <input
+                    name={`projectSlug-${i}`}
+                    defaultValue={project.slug}
+                    maxLength={60}
+                    placeholder="atlas"
+                  />
+                </label>
+              </div>
+            ))}
+          </div>
+
+          <div className="admin__actions">
+            <Submit label="Save changes" pendingLabel="Saving…" />
+            {saveState.error ? (
+              <p className="admin__error" role="alert">
+                {saveState.error}
+              </p>
+            ) : null}
+          </div>
+        </form>
+      ) : null}
+
+      {section === "navigation" ? (
+        <form className="admin__form" action={saveAction}>
+          <input type="hidden" name="page" value="navigation" />
+          <div className="admin__fields admin__fields--rows">
+            <h2 className="admin__section-title">Menu links</h2>
+            <p className="admin__hint">
+              Labels and links in the header, the phone menu and the footer.
+              Empty rows are ignored.
+            </p>
+            {navRows.map((item, i) => (
+              <div className="admin__row" key={i}>
+                <input
+                  name={`navLabel-${i}`}
+                  defaultValue={item.label}
+                  placeholder="Label"
+                  maxLength={40}
+                />
+                <input
+                  name={`navHref-${i}`}
+                  defaultValue={item.href}
+                  placeholder="#section or /path"
+                  maxLength={160}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="admin__actions">
+            <Submit label="Save changes" pendingLabel="Saving…" />
+            {saveState.error ? (
+              <p className="admin__error" role="alert">
+                {saveState.error}
+              </p>
+            ) : null}
+          </div>
+        </form>
+      ) : null}
+
+      {section === "images" ? (
+        <>
+          <p className="admin__hint admin__hint--wide">
+            Send the original file straight from your phone or camera. Images
+            up to 50 MB and films up to 120 MB are accepted, then compressed,
+            renamed and published automatically.
+          </p>
+
+          <div className="admin__card-head">
+            <h3>Opening screen</h3>
+            <span className="mono">Film first, image as fallback</span>
+          </div>
+          <MediaSlot
+            target="heroVideo"
+            label="Hero film"
+            hint="Plays muted on a loop where the image would sit. Any size up to 120 MB; compressed to 1280px wide on upload."
+            current={settings.heroVideo}
+            video
+          />
+          <HeroImageSlot
+            label="Hero image"
+            hint="Shown on the opening screen, and as the still frame while a film loads. Crop it here before it goes live."
+            current={settings.heroImage}
+          />
+
+          <div className="admin__card-head">
+            <h3>Studio gallery</h3>
+            <span className="mono">Up to eight images</span>
+          </div>
+          <p className="admin__hint">
+            Each image stays in the slot you upload it to. Empty slots are
+            skipped on the site.
+          </p>
+          {Array.from({ length: 8 }, (_, slot) => slot).map((slot) => (
+            <MediaSlot
+              key={`gallery${slot}`}
+              target={`gallery${slot}`}
+              label={`Studio image ${slot + 1}`}
+              hint="Appears in the studio gallery."
+              current={settings.studioImages[slot] ?? ""}
+            />
+          ))}
+
+          <div className="admin__card-head">
+            <h3>Project images</h3>
+            <span className="mono">One per project</span>
+          </div>
+          {settings.projects.map((project, i) => (
+            <MediaSlot
+              key={i}
+              target={`project${i}`}
+              label={`${project.title} image`}
+              hint="Shown in the work list thumbnail and hover preview."
+              current={project.image}
+            />
+          ))}
+        </>
+      ) : null}
+    </div>
+  );
+}

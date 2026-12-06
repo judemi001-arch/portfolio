@@ -1,0 +1,32 @@
+{
+  "views": 84,
+  "firstVisit": "2026-12-05T18:52:28.703Z",
+  "lastVisit": "2026-12-06T10:35:47.975Z",
+  "days": {
+    "2026-12-06": 52,
+    "2026-12-05": 32
+  },
+  "referrers": {
+    "direct": 81,
+    "172.20.10.4": 3
+  },
+  "paths": {
+    "/": 36,
+    "/showcase/ecommerce": 10,
+    "/playground": 8,
+    "/showcase": 5,
+    "/words": 5,
+    "/showcase/marketplace": 4,
+    "/showcase/restaurant": 2,
+    "/showcase/realestate": 2,
+    "/showcase/crypto": 2,
+    "/showcase/business": 2,
+    "/start": 2,
+    "/work/atlas": 1,
+    "/work/kiln": 1,
+    "/words/mxav1h7d363da4": 1,
+    "/showcase/saas": 1,
+    "/showcase/portfolio": 1,
+    "/showcase/corporate": 1
+  }
+}

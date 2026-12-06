@@ -2103,3 +2103,83 @@ The software must work, not merely look finished.
 **Think carefully. Design deliberately. Engineer properly. Test thoroughly. Document everything.**
 
 Khalifa!! must be built with intention. do not hardcode name so me the admin can change anytime.
+
+# IMPLEMENTATION LOG
+
+Living record of what is built versus what remains. Update this section as work lands.
+
+## Current build — 2026-12-05 (production structure)
+
+### Architecture
+- One App Router tree with two route groups: `app/(site)/` owns the public header, footer, WhatsApp float, theme and analytics tracking; `app/admin/` owns its own console chrome. The admin shares no header or footer with the public site.
+- Root layout (`app/layout.tsx`) contains only `<html>`, `<body>`, fonts, metadata, JSON-LD and the pre-paint theme script.
+- Server Actions plus `redirect()` on every mutation, so no form re-submits on refresh; the URL keeps a `?saved=` marker instead.
+- Cache Components enabled: the public page is static, `/admin` is a partial prerender whose data streams inside `<Suspense>`; dynamic data is read after `connection()`, never during prerender.
+- Content lives in `data/site.json` (atomic tmp+rename writes), analytics in `data/analytics.json`, uploads in `public/uploads`. No date, password or domain string is hardcoded.
+
+### Public site
+- Sections: hero (film and/or still), discipline marquee, selected work, words (only when approved testimonials exist), studio statement (optional image + four principles), capabilities, process, contact CTA with contact meta.
+- Header tone tracks the painted background beneath it — read from the computed colour, so it stays correct when a section changes surface in either theme. Theme toggle persists in `localStorage`, applied before paint; on phones it lives only inside the menu, as text, so the header stays quiet.
+- Themes: light keeps the page on milk and uses charcoal only as ink, rules and buttons; dark turns every surface charcoal. The footer and the mobile menu stay charcoal in both, as deliberate anchors. Per-section surfaces are driven by one `--ink` RGB token, so every alpha step follows the theme.
+- WhatsApp float button bottom-right, rendered only when a valid number is set; deep-links to `wa.me` with a pre-filled message.
+- Social links render in the footer only when filled in; empty fields hide cleanly. The footer no longer repeats WhatsApp, since it is a social entry and the floating button already carries it.
+- The enquiry form has its own page at `/start` (home › start a project), linked from the header call to action, the menu and the footer; the homepage section stays. `/start` and `/words` both end with a back-to-home button.
+- Homepage copy, imagery and nav labels are all editable from the console.
+- Images served through `next/image` (hero priority, the rest lazy); uploads are optimized automatically.
+- Reveal animations mark elements with `data-in` rather than a class, so a script touching the page before hydration never produces a React hydration mismatch.
+- Mobile: pinched zoom disabled, tap targets ≥44px, menu is a full-screen panel with Esc/close handling and `inert` when closed.
+- 404 pages exist at both the root and site-group level, in brand style.
+
+### Owner console (`/admin`)
+- Password login (httpOnly cookie, sha256 + timing-safe compare, 12-hour session) from `ADMIN_PASSWORD`; unset means locked, never open.
+- Ten pages behind one tab bar: Overview (`/admin`), Enquiries (`/admin/enquiries`), Words (`/admin/testimonials`), Traffic (`/admin/traffic`), Health (`/admin/health`), Copy, Offering, Work, Images, Navigation. Each page saves only its own fields, so a partial form never blanks the rest.
+- Overview: four stat cards (total views, today, last 7 days, last visit), three jump cards (new enquiries, words waiting, backups kept), traffic summary, health summary and a link to the state reference.
+- Enquiries: the contact form stores each message in `data/enquiries.json`; the list shows name, email, company, timeline and a clamped message, and each opens its own page (`/admin/enquiries/[id]`) with the full letter, reply-by-email, mark-as-read and delete.
+- Words: public testimonial submissions land as pending. Nothing is public until the owner publishes it; the submitter gets a private tokenised link (`/words/[id]?token=…`) to edit their words while pending. Once published they are permanent; the owner can remove them from the site.
+- Traffic: overall/today/7-day/30-day totals, a fourteen-day bar chart, top referrers and paths, reset.
+- Health: the nine checks plus storage totals, backup and tidy controls, and the list of backups kept.
+- Image slots: hero film (MP4/WebM/MOV) and hero still, eight fixed studio gallery slots, and one per project. Uploads accept JPEG/PNG/WebP/AVIF/GIF up to 50 MB and video up to 120 MB; every file is compressed (sharp → 2400 px WebP; ffmpeg → 1280 px H.264 MP4), renamed to `slot-YYYY-MM-DD-HHMM-xxxxxx.ext`, and the replaced file is deleted. Slots keep their position, so uploading to slot 3 never moves or overwrites slots 1–2.
+- Backups: "Back up everything now" copies `data/` and `public/uploads/` into `backups/<timestamp>/`, keeping the newest five. "Remove unused files" deletes uploads no page points at, ignoring anything from the last hour so an in-flight upload is never pulled out from under the person doing it.
+- Admin has its own colour surface, its own bar/footer, a theme toggle and a "View site" link; excluded from indexing.
+
+### What Atlas, Kiln, Morrow and Vessel are
+They are four **project slots**, not clients. Each is a work entry with a title, discipline, one-line summary, an optional full story and an optional image, shown in the Selected Work list on the homepage and on its own page at `/work/<address>`. The names are placeholders standing in for real project names until genuine case studies exist; no client, logo, metric or testimonial is fabricated. Their images are uploaded in the console under **Projects** — one slot per entry — and appear as the row thumbnail and the hover preview.
+
+### Admin control list
+| Area | What it controls |
+| --- | --- |
+| Identity | Studio name, tagline, meta description |
+| Contact | Email, phone, WhatsApp number, location |
+| Social links | Up to six label + URL pairs in the footer |
+| Homepage copy | Eyebrow, hero title (newline = line break, last line italic), hero lede, work heading and note, studio heading and body (blank line = new paragraph), capabilities intro, CTA title and note |
+| Capabilities | Six title + description pairs |
+| Ways to work | Section intro, up to four packages with name, description and duration |
+| Questions | Section intro, up to eight question + answer pairs |
+| Projects | Four entries: title, discipline, summary, full story, page address, image |
+| Navigation | Up to eight label + href pairs for header, mobile menu and footer |
+| Images | Hero film and still, eight studio slots, per-project images |
+| Enquiries | Contact-form messages: read state, per-message page, delete |
+| Words | Pending submissions: publish or delete; published words: remove |
+| Stats | Page views, daily/7-day/30-day totals, 14-day chart, referrers, paths, reset |
+| Health | Checks, storage, backup now, remove unused files |
+
+### Domain and environment
+- Domain read only from `NEXT_PUBLIC_SITE_URL` (`lib/url.ts`) via `metadataBase`, canonical, Open Graph/Twitter, `sitemap.xml`, `robots.txt` and JSON-LD.
+- Required variables: `NEXT_PUBLIC_SITE_URL`, `ADMIN_PASSWORD`. `.env.example` documents both; `.env.local` is gitignored.
+
+### Verified
+- `npm run build` passes; `tsc --noEmit` clean; ESLint clean.
+- Browser checks at 1440 and 390 widths: header contrast on milk and charcoal in both themes, login and save flows, save-plus-refresh leaves no resubmit, 404 returns 404, mobile menu legible, no console errors.
+
+### Known limitations
+- JSON-file persistence is right for a single server; move to the database before multi-instance deployment.
+- Enquiry storage is file-backed like settings; spam protection is a honeypot field and length validation, not a captcha. Configurator, quotations and client portal are not built.
+- Project imagery is optional per slot; until uploaded, a generated graphic stands in.
+
+## Next phases (in dependency order)
+1. Contact/enquiry capture with spam protection, writing to the leads model (Phase 4).
+2. Project configurator producing a structured brief and price range (Phase 4–5).
+3. Database-backed settings, services, packages and pricing, replacing `data/site.json` (Phase 2, 5).
+4. Quotation builder and immutable versions (Phase 6).
+5. Client portal (Phase 7).
+6. Full owner control centre with roles, audit log and finance (Phase 8).

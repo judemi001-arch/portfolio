@@ -1,0 +1,454 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { principles, processSteps } from "@/lib/site";
+import { getSettings, type Project } from "@/lib/settings";
+import {
+  HOME_CRUMB,
+  keywords,
+  publicMetadata,
+  webPageGraph,
+} from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { publishedTestimonials } from "@/lib/testimonials";
+import { WorkIndex } from "@/components/work-index";
+import { ContactForm } from "@/components/contact-form";
+import { HeroVideo } from "@/components/hero-video";
+
+function TitleLines({ text }: { text: string }) {
+  const lines = text.split("\n").filter((line) => line.trim().length > 0);
+  return (
+    <>
+      {lines.map((line, i) => {
+        const last = i === lines.length - 1 && lines.length > 1;
+        return (
+          <span className="line" key={`${i}-${line}`}>
+            <span>{last ? <em>{line}</em> : line}</span>
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+function EmphasisedHeading({ text }: { text: string }) {
+  const words = text.trim().split(/\s+/);
+  const last = words.pop() ?? "";
+  return (
+    <>
+      {words.join(" ")}{" "}
+      <em className="italic">{last}</em>
+    </>
+  );
+}
+
+export function generateMetadata(): Metadata {
+  const site = getSettings();
+  return publicMetadata({
+    title: site.tagline,
+    description: site.heroLede || site.description,
+    path: "/",
+    keywords: keywords(
+      "independent digital studio",
+      "premium websites",
+      "product interfaces",
+      "brand systems",
+    ),
+  });
+}
+
+export default function HomePage() {
+  const site = getSettings();
+  const disciplines = site.capabilities.map((capability) => capability.title);
+  const studioParagraphs = site.studioBody
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const gallery = site.studioImages.filter(Boolean);
+  const projects: Project[] = site.projects;
+  const words = publishedTestimonials();
+
+  return (
+    <div id="top">
+    <JsonLd
+      data={webPageGraph({
+        path: "/",
+        name: site.tagline,
+        description: site.description,
+        crumbs: [HOME_CRUMB],
+        image: site.heroImage || undefined,
+      })}
+    />
+      <section className="hero s-ink" aria-labelledby="hero-title">
+        <div className="hero__scene" aria-hidden="true" />
+        {site.heroImage ? (
+          <div
+            className="hero__backdrop"
+            style={{ backgroundImage: `url(${site.heroImage})` }}
+            aria-hidden="true"
+          />
+        ) : null}
+
+        <div className="hero__inner container">
+          <div className="hero__grid">
+            <div className="hero__copy">
+              <p className="mono hero__eyebrow">{site.eyebrow}</p>
+
+              <h1 className="hero__title" id="hero-title">
+                <TitleLines text={site.heroTitle} />
+              </h1>
+
+              <div className="hero__body">
+                <p>{site.heroLede}</p>
+                <a className="btn" href="#contact">
+                  <span>Start a project</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="hero__art" aria-hidden="true">
+              <div className="hero__frame" data-media={site.heroVideo ? "film" : "still"}>
+                {site.heroVideo ? (
+                  <HeroVideo src={site.heroVideo} poster={site.heroImage} />
+                ) : site.heroImage ? (
+                  <Image
+                    src={site.heroImage}
+                    alt=""
+                    fill
+                    priority
+                    sizes="(max-width: 900px) 100vw, 50vw"
+                  />
+                ) : (
+                  <div className="study study--1" />
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="hero__foot">
+          <div className="container">
+            <dl className="hero__meta">
+              <dt>Discipline</dt>
+              <dd>Identity · Web · Product</dd>
+            </dl>
+            <dl className="hero__meta">
+              <dt>Based</dt>
+              <dd>{site.location}</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <div className="marquee" aria-hidden="true">
+        <div className="marquee__track">
+          {[0, 1].map((group) => (
+            <div className="marquee__group" key={group}>
+              {disciplines.map((item) => (
+                <span className="marquee__item" key={`${group}-${item}`}>
+                  {item}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <section className="s-milk section" id="studio" aria-labelledby="studio-title">
+        <div className="container studio__grid">
+          <div className="studio__sticky">
+            <p className="mono eyebrow" data-reveal>
+              01 — The studio
+            </p>
+          </div>
+
+          <div>
+            <h2 className="studio__statement" id="studio-title" data-reveal>
+              <EmphasisedHeading text={site.studioTitle} />
+            </h2>
+
+            <div className="studio__cols">
+              {studioParagraphs.map((paragraph, i) => (
+                <p
+                  key={i}
+                  data-reveal
+                  style={{ "--d": `${i * 80}ms` } as React.CSSProperties}
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+
+            {gallery.length > 0 ? (
+              <div className={`studio__gallery studio__gallery--${Math.min(gallery.length, 3)}`}>
+                {gallery.map((src, i) => (
+                  <figure className="studio__figure" data-reveal key={src}>
+                    <Image
+                      src={src}
+                      alt=""
+                      fill
+                      sizes="(max-width: 900px) 100vw, 50vw"
+                    />
+                    <span className="mono studio__figure__index">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  </figure>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="principles">
+              {principles.map((principle, i) => (
+                <div
+                  className="principle"
+                  key={principle.title}
+                  data-reveal
+                  style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
+                >
+                  <span className="mono principle__index">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3>{principle.title}</h3>
+                  <p>{principle.copy}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="s-ink section" id="work" aria-labelledby="work-title">
+        <div className="container">
+          <div className="work__head">
+            <div data-reveal>
+              <p className="mono eyebrow" style={{ marginBottom: 26 }}>
+                02 — Selected work
+              </p>
+              <h2 className="h2" id="work-title">
+                <EmphasisedHeading text={site.workTitle} />
+              </h2>
+            </div>
+            {site.workNote ? (
+              <p className="work__note" data-reveal>
+                {site.workNote}
+              </p>
+            ) : null}
+          </div>
+
+          <WorkIndex items={projects} />
+        </div>
+      </section>
+
+      {words.length > 0 ? (
+        <section className="s-milk section words" id="words" aria-labelledby="words-title">
+          <div className="container">
+            <div className="words__head">
+              <p className="mono eyebrow" data-reveal>
+                03 — Words
+              </p>
+              <h2 className="h2" id="words-title" data-reveal>
+                In their <em className="italic">own words.</em>
+              </h2>
+            </div>
+
+            <div className="words__grid">
+              {words.map((word, i) => (
+                <figure
+                  className="words__item"
+                  key={word.id}
+                  data-reveal
+                  style={{ "--d": `${(i % 3) * 70}ms` } as React.CSSProperties}
+                >
+                  <blockquote>{word.quote}</blockquote>
+                  <figcaption>
+                    <strong>{word.name}</strong>
+                    {word.role ? <span>{word.role}</span> : null}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section
+        className="s-milk section"
+        id="capabilities"
+        aria-labelledby="capabilities-title"
+      >
+        <div className="container">
+          <div className="cap__head">
+            <p className="mono eyebrow" data-reveal>
+              04 — Capabilities
+            </p>
+            <div>
+              <h2 className="h2" id="capabilities-title" data-reveal>
+                What we <em className="italic">make.</em>
+              </h2>
+              <p className="cap__intro" data-reveal style={{ marginTop: 28 }}>
+                {site.capabilitiesIntro}
+              </p>
+            </div>
+          </div>
+
+          <div className="cap__list">
+            {site.capabilities.map((cap, i) => (
+              <div
+                className="cap-row"
+                key={`${cap.title}-${i}`}
+                data-reveal
+                style={{ "--d": `${i * 50}ms` } as React.CSSProperties}
+              >
+                <span className="cap-row__index">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="cap-row__title">{cap.title}</h3>
+                <p className="cap-row__copy">{cap.copy}</p>
+                <span className="cap-row__arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="philosophy">
+            <p className="mono eyebrow" data-reveal>
+              Philosophy
+            </p>
+            <blockquote className="philosophy__quote" data-reveal>
+              Design is not decoration. It is the shortest distance between a
+              brand and how it is <em>remembered.</em>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <section className="s-ink section" id="engagements" aria-labelledby="engagements-title">
+        <div className="container">
+          <div className="process__head">
+            <div data-reveal>
+              <p className="mono eyebrow" style={{ marginBottom: 26 }}>
+                05 — Ways to work
+              </p>
+              <h2 className="h2" id="engagements-title">
+                Three ways <em className="italic">in.</em>
+              </h2>
+            </div>
+            <p className="small" style={{ maxWidth: 340 }} data-reveal>
+              {site.engagementsIntro}
+            </p>
+          </div>
+
+          <div className="engagements">
+            {site.engagements.map((item, i) => (
+              <article
+                className="engagement"
+                key={item.title}
+                data-reveal
+                style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
+              >
+                <span className="engagement__index mono">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3>{item.title}</h3>
+                <p>{item.copy}</p>
+                <span className="engagement__meta mono">{item.detail}</span>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="s-milk section" id="process" aria-labelledby="process-title">
+        <div className="container">
+          <div className="process__head">
+            <div data-reveal>
+              <p className="mono eyebrow" style={{ marginBottom: 26 }}>
+                06 — Process
+              </p>
+              <h2 className="h2" id="process-title">
+                Clarity, then <em className="italic">craft.</em>
+              </h2>
+            </div>
+            <p className="small" style={{ maxWidth: 320 }} data-reveal>
+              Four stages, each with a defined outcome. You always know what is
+              being decided, what is next and what is expected of you.
+            </p>
+          </div>
+
+          <div className="process__grid">
+            {processSteps.map((step, i) => (
+              <div
+                className="process-step"
+                key={step.index}
+                data-reveal
+                style={{ "--d": `${i * 80}ms` } as React.CSSProperties}
+              >
+                <span className="process-step__index">{step.index}</span>
+                <h3>{step.title}</h3>
+                <p>{step.copy}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="s-ink section" id="faq" aria-labelledby="faq-title">
+        <div className="container faq">
+          <div className="faq__head">
+            <p className="mono eyebrow" data-reveal>
+              07 — Questions
+            </p>
+            <h2 className="h2" id="faq-title" data-reveal>
+              Asked <em className="italic">before.</em>
+            </h2>
+            <p className="small faq__intro" data-reveal>
+              {site.faqsIntro}
+            </p>
+          </div>
+
+          <div className="faq__list">
+            {site.faqs.map((item) => (
+              <details className="faq__item" key={item.q}>
+                <summary>
+                  <span>{item.q}</span>
+                  <span className="faq__sign" aria-hidden="true" />
+                </summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="s-milk section cta"
+        id="contact"
+        aria-labelledby="cta-title"
+      >
+        <div className="container cta__inner">
+          <div>
+            <p className="mono eyebrow" style={{ marginBottom: 34 }} data-reveal>
+              08 — Start a project
+            </p>
+            <h2 className="cta__title" id="cta-title" data-reveal>
+              <EmphasisedHeading text={site.ctaTitle} />
+            </h2>
+          </div>
+
+          <p className="cta__note" data-reveal>
+            {site.ctaNote}
+          </p>
+
+          <ContactForm />
+
+          <div className="cta__meta">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            {site.phone ? <a href={`tel:${site.phone.replace(/\s+/g, "")}`}>{site.phone}</a> : null}
+            <span className="mono">{site.location}</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
