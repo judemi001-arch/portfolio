@@ -50,7 +50,7 @@ async function Panel({
       saved={saved}
       removed={removed}
       enquiries={await getEnquiries()}
-      words={getTestimonials()}
+      words={await getTestimonials()}
       analytics={{
         views: analytics.views,
         today: viewsToday(analytics),

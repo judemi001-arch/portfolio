@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { blobToken } from "@/lib/storage";
 import { emailDeliveryConfigured } from "@/lib/mail";
 import type { Settings } from "@/lib/settings";
 
@@ -42,22 +43,31 @@ export function siteHealth(settings: Settings): HealthCheck[] {
   const uploads = uploadsUsage();
   const withImages = settings.projects.filter((p) => p.image).length;
 
-  return [
-    {
-      label: "Settings store",
-      detail: writable(dataDir) ? "Writable · data/site.json" : "Not writable",
-      ok: writable(dataDir),
-    },
-    {
-      label: "Image uploads",
-      detail: `${uploads.files} files · ${(uploads.bytes / 1024 / 1024).toFixed(1)} MB`,
-      ok: writable(join(process.cwd(), "public", "uploads")),
-    },
-    {
-      label: "Visit analytics",
-      detail: writable(dataDir) ? "Recording" : "Not writable",
-      ok: writable(dataDir),
-    },
+  // In production the filesystem is read-only and all small documents and
+ // media live in the blob store, so a read-only disk is not a failure.
+ const blob = Boolean(blobToken());
+ return [
+ {
+ label: "Settings store",
+ detail: blob
+ ? "Sonnet Blob · portfolio-data/"
+ : writable(dataDir)
+ ? "Writable · data/site.json"
+ : "Not writable",
+ ok: blob || writable(dataDir),
+ },
+ {
+ label: "Image uploads",
+ detail: blob
+ ? "Sonnet Blob"
+ : `${uploads.files} files · ${(uploads.bytes / 1024 / 1024).toFixed(1)} MB`,
+ ok: blob || writable(join(process.cwd(), "public", "uploads")),
+ },
+ {
+ label: "Visit analytics",
+ detail: blob || writable(dataDir) ? "Recording" : "Not writable",
+ ok: blob || writable(dataDir),
+ },
     {
       label: "Admin password",
       detail: process.env.ADMIN_PASSWORD

@@ -27,7 +27,7 @@ import {
 import { approveTestimonial, deleteTestimonial } from "@/lib/testimonials";
 import { cleanUploads, createBackup } from "@/lib/maintenance";
 import { removeMedia, storeMedia } from "@/lib/storage";
-import { expectedToken, hasStoredPassword, setPassword, verifyPassword } from "@/lib/admin-credentials";
+import { expectedToken, setPassword, verifyPassword } from "@/lib/admin-credentials";
 
 const COOKIE = "khalifa_admin";
 const MAX_AGE = 60 * 60 * 12;
@@ -38,7 +38,7 @@ export type FormState = { error?: string; ok?: boolean };
 
 export async function isAuthed() {
   const token = (await cookies()).get(COOKIE)?.value;
-  const expected = expectedToken();
+  const expected = await expectedToken();
   if (!token || !expected) return false;
   const given = Buffer.from(token, "hex");
   const want = Buffer.from(expected, "hex");
@@ -70,7 +70,7 @@ function field(formData: FormData, key: string, max = 2000) {
 }
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
-  const expected = expectedToken();
+  const expected = await expectedToken();
   if (!expected) {
     return {
       error:
@@ -86,7 +86,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   }
 
   const password = String(formData.get("password") ?? "");
-  if (!verifyPassword(password)) {
+  if (!(await verifyPassword(password))) {
     return { error: "That password is not correct." };
   }
 
@@ -117,13 +117,13 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
   if (next !== confirm) {
     return { error: "The two new passwords do not match." };
   }
-  if (!verifyPassword(current)) {
+  if (!(await verifyPassword(current))) {
     return { error: "The current password is not correct." };
   }
   setPassword(next);
 
   // Keep the owner signed in with the new expected token.
-  const updated = expectedToken();
+  const updated = await expectedToken();
   if (updated) {
     (await cookies()).set(COOKIE, updated, {
       httpOnly: true,
@@ -603,7 +603,7 @@ export async function deleteEnquiryFrom(formData: FormData): Promise<void> {
 export async function publishWords(formData: FormData): Promise<void> {
   if (!(await isAuthed())) redirect("/portdevfolio");
   const id = field(formData, "id", 40);
-  if (id) approveTestimonial(id);
+  if (id) await approveTestimonial(id);
   revalidatePath("/");
   revalidatePath("/portdevfolio/testimonials");
   redirect("/portdevfolio/testimonials?saved=words");
@@ -612,10 +612,18 @@ export async function publishWords(formData: FormData): Promise<void> {
 export async function deleteWords(formData: FormData): Promise<void> {
   if (!(await isAuthed())) redirect("/portdevfolio");
   const id = field(formData, "id", 40);
-  if (id) deleteTestimonial(id);
+  if (id) await deleteTestimonial(id);
   revalidatePath("/");
   revalidatePath("/portdevfolio/testimonials");
   redirect("/portdevfolio/testimonials?saved=words");
+}
+
+export async function setMaintenance(formData: FormData): Promise<void> {
+ if (!(await isAuthed())) redirect("/portdevfolio");
+ const on = field(formData, "mode", 10) === "on";
+ await saveSettingsSynced({ maintenance: on });
+ revalidatePath("/", "layout");
+ redirect(`/portdevfolio?saved=${on ? "maintenance-on" : "maintenance-off"}`);
 }
 
 export async function runBackup(): Promise<void> {

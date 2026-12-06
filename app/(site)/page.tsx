@@ -76,7 +76,7 @@ export default async function HomePage() {
               galleryItems.push({ src: "", slot: galleryItems.length });
             }
   const projects: Project[] = site.projects;
-  const words = publishedTestimonials();
+  const words = await publishedTestimonials();
 
   return (
     <div id="top">

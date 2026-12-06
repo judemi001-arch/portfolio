@@ -14,6 +14,7 @@ import {
   changePassword,
   saveVideo,
   setProjectMockup,
+ setMaintenance,
   type FormState,
 } from "@/app/portdevfolio/actions";
 import type { HealthCheck } from "@/lib/health";
@@ -408,7 +409,11 @@ export function AdminPanel({
                 ? "Enquiry list updated."
                 : saved === "words"
                   ? "Words updated. The homepage reflects it now."
-                  : saved === "backup"
+                  : saved === "maintenance-on"
+ ? "Maintenance mode is on. Visitors see the holding page."
+ : saved === "maintenance-off"
+ ? "Maintenance mode is off. The site is live again."
+ : saved === "backup"
                     ? "Backup finished. Records and uploads are copied."
                     : saved === "backup-failed"
                       ? "The backup could not be written. Check the folder permissions."
@@ -530,7 +535,26 @@ export function AdminPanel({
             </div>
           </div>
 
-          <SecurityCard />
+          <div className="admin__card admin__maintenance"
+ data-on={settings.maintenance ? "true" : undefined}
+>
+ <div className="admin__card-head">
+ <h3>Maintenance mode</h3>
+ <span className="mono">{settings.maintenance ? "Site offline" : "Site live"}</span>
+ </div>
+ <p className="admin__hint">
+ Put a polished holding page in front of the whole public site.
+ You stay signed in here the entire time — only visitors are affected.
+ </p>
+ <form action={setMaintenance} className="admin__maintenance-form">
+ <input type="hidden" name="mode" value={settings.maintenance ? "off" : "on"} />
+ <button className="btn" type="submit">
+ <span>{settings.maintenance ? "Bring the site back online" : "Take the site offline"}</span>
+ </button>
+ </form>
+ </div>
+
+ <SecurityCard />
 
           <div className="admin__jump">
             <Link className="admin__jump-card" href="/portdevfolio/enquiries">

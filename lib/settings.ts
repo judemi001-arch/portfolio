@@ -64,6 +64,7 @@ export type Settings = {
   ctaNote: string;
 
   projects: Project[];
+ maintenance: boolean;
   nav: NavItem[];
   socials: Social[];
 };
@@ -185,6 +186,7 @@ export const DEFAULT_SETTINGS: Settings = {
     "Tell us what you are building, who it is for and when it needs to exist. We reply to every serious enquiry personally, usually within two working days.",
 
   projects: defaultProjects,
+ maintenance: false,
   nav: [
     { label: "Studio", href: "#studio" },
     { label: "Work", href: "#work" },
@@ -369,6 +371,7 @@ function normalise(raw: unknown): Settings {
     ctaNote: clean(data.ctaNote, DEFAULT_SETTINGS.ctaNote, 400),
 
     projects: normaliseProjects(data.projects),
+ maintenance: data.maintenance === true,
     nav: normaliseNav(data.nav),
     socials: normaliseSocials(data.socials),
   };

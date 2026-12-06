@@ -4273,3 +4273,85 @@ body[data-menu="open"] .whatsapp-float {
   background: transparent;
   color: inherit;
 }
+
+/* Maintenance mode — public holding page and admin control. */
+.maintenance {
+ min-height: 100svh;
+ display: grid;
+ place-items: center;
+ position: relative;
+ overflow: hidden;
+ background: var(--charcoal-deep);
+ color: var(--milk);
+ padding: var(--gutter);
+ text-align: center;
+}
+.maintenance__glow {
+ position: absolute;
+ inset: -40% -20%;
+ background:
+ radial-gradient(42% 38% at 30% 32%, rgba(200, 162, 75, 0.16), transparent 70%),
+ radial-gradient(46% 40% at 72% 68%, rgba(110, 107, 255, 0.12), transparent 72%);
+ animation: maintenance-drift 14s var(--ease-soft) infinite alternate;
+}
+@keyframes maintenance-drift {
+ from { transform: translate3d(-2%, -1%, 0) scale(1); }
+ to { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+.maintenance__inner {
+ position: relative;
+ max-width: 640px;
+ display: grid;
+ justify-items: center;
+ gap: 22px;
+}
+.maintenance__title {
+ font-family: var(--font-display-active);
+ font-weight: var(--display-weight);
+ letter-spacing: var(--display-tracking);
+ font-size: clamp(44px, 8vw, 88px);
+ line-height: 1.02;
+ margin: 0;
+}
+.maintenance__lede {
+ max-width: 46ch;
+ line-height: 1.65;
+ opacity: 0.82;
+ margin: 0;
+}
+.maintenance .btn {
+ border-color: rgba(245, 242, 234, 0.4);
+ color: var(--milk);
+}
+.maintenance .btn::before { background: var(--milk); }
+.maintenance .btn:hover { color: var(--charcoal-deep); border-color: var(--milk); }
+.maintenance__status {
+ display: inline-flex;
+ align-items: center;
+ gap: 10px;
+ font-size: 13px;
+ letter-spacing: 0.14em;
+ text-transform: uppercase;
+ opacity: 0.7;
+ margin-top: 8px;
+}
+.maintenance__pulse {
+ width: 8px;
+ height: 8px;
+ border-radius: 50%;
+ background: #7ed6a3;
+ animation: maintenance-pulse 2s var(--ease-soft) infinite;
+}
+@keyframes maintenance-pulse {
+ 0%, 100% { opacity: 1; transform: scale(1); }
+ 50% { opacity: 0.35; transform: scale(0.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .maintenance__glow,
+ .maintenance__pulse { animation: none; }
+}
+
+.admin__maintenance[data-on="true"] .admin__card-head .mono {
+ color: var(--danger);
+}
+.admin__maintenance-form { margin-top: 14px; }

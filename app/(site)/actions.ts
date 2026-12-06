@@ -114,7 +114,7 @@ export async function submitTestimonial(
   }
 
   try {
-    const { id, token } = addTestimonial({ name, role, quote, email });
+    const { id, token } = await addTestimonial({ name, role, quote, email });
     revalidatePath("/portdevfolio/testimonials");
     return { ok: true, editUrl: `${await origin()}/words/${id}?token=${token}` };
   } catch {
@@ -137,7 +137,7 @@ export async function editTestimonial(
     return { error: "A few more words, please — at least a sentence." };
   }
 
-  if (!updateTestimonial(id, token, { name, role, quote })) {
+  if (!(await updateTestimonial(id, token, { name, role, quote }))) {
     return {
       error:
         "These words can no longer be changed. They may already be published.",

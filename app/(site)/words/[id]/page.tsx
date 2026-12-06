@@ -29,7 +29,7 @@ async function EditView({
   await connection();
   const { id } = await params;
   const { token } = await searchParams;
-  const entry = testimonialWithToken(id, token ?? "");
+  const entry = await testimonialWithToken(id, token ?? "");
 
   if (!entry) {
     return (
