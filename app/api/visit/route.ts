@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const referrer = typeof body.referrer === "string" ? body.referrer : "";
 
   try {
-    recordVisit(path, referrer);
+    await recordVisit(path, referrer);
   } catch {
     return NextResponse.json({ ok: false }, { status: 500 });
   }

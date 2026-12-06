@@ -67,7 +67,7 @@ export async function submitEnquiry(
 
 let enquiry;
  try {
- enquiry = addEnquiry({ name, email, company, timeline, message });
+ enquiry = await addEnquiry({ name, email, company, timeline, message });
  } catch {
  return { error: "That could not be sent. Please try again in a moment." };
  }

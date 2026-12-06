@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getSettings } from "@/lib/settings";
+import { getSettings, refreshSettings } from "@/lib/settings";
 import { ContactForm } from "@/components/contact-form";
 import {
   HOME_CRUMB,
@@ -26,7 +26,8 @@ export function generateMetadata(): Metadata {
   });
 }
 
-export default function StartPage() {
+export default async function StartPage() {
+  await refreshSettings();
   const site = getSettings();
 
   return (

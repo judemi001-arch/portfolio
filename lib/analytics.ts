@@ -1,12 +1,6 @@
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { statSync } from "node:fs";
 import { join } from "node:path";
+import { readDoc, writeDoc } from "@/lib/json-doc";
 
 export type Analytics = {
   views: number;
@@ -17,8 +11,7 @@ export type Analytics = {
   paths: Record<string, number>;
 };
 
-const DIR = join(process.cwd(), "data");
-const FILE = join(DIR, "analytics.json");
+const FILE = join(process.cwd(), "data", "analytics.json");
 
 const EMPTY: Analytics = {
   views: 0,
@@ -39,9 +32,9 @@ function bump(map: Record<string, number>, key: string) {
   return Object.fromEntries(entries.slice(0, 20));
 }
 
-export function getAnalytics(): Analytics {
+export async function getAnalytics(): Promise<Analytics> {
   try {
-    const raw = JSON.parse(readFileSync(FILE, "utf8")) as Partial<Analytics>;
+    const raw = (await readDoc<Partial<Analytics>>("analytics.json", () => ({}))) ?? {};
     return {
       views: typeof raw.views === "number" ? raw.views : 0,
       firstVisit: typeof raw.firstVisit === "string" ? raw.firstVisit : "",
@@ -56,15 +49,12 @@ export function getAnalytics(): Analytics {
   }
 }
 
-function write(next: Analytics) {
-  if (!existsSync(DIR)) mkdirSync(DIR, { recursive: true });
-  const tmp = `${FILE}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`, "utf8");
-  renameSync(tmp, FILE);
+async function write(next: Analytics) {
+  await writeDoc("analytics.json", next);
 }
 
-export function recordVisit(path: string, referrer: string) {
-  const current = getAnalytics();
+export async function recordVisit(path: string, referrer: string) {
+  const current = await getAnalytics();
   const now = new Date().toISOString();
   const safePath = path.slice(0, 120) || "/";
   const host = referrer
@@ -76,8 +66,7 @@ export function recordVisit(path: string, referrer: string) {
         }
       })()
     : "direct";
-
-  write({
+ await write({
     views: current.views + 1,
     firstVisit: current.firstVisit || now,
     lastVisit: now,
@@ -87,8 +76,8 @@ export function recordVisit(path: string, referrer: string) {
   });
 }
 
-export function resetAnalytics() {
-  write({ ...EMPTY });
+export async function resetAnalytics() {
+  await write({ ...EMPTY });
 }
 
 export function analyticsUpdatedAt(): Date | null {

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { getSettings } from "@/lib/settings";
+import { getSettings, refreshSettings } from "@/lib/settings";
 import { projectMedia } from "@/lib/project-media";
 import {
   keywords,

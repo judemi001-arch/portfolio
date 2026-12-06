@@ -17,8 +17,7 @@ import {
   type Project,
   projectSlug,
   type Settings,
-  type Social,
-} from "@/lib/settings";
+  type Social, saveSettingsSynced,} from "@/lib/settings";
 import { resetAnalytics } from "@/lib/analytics";
 import {
   markEnquiriesRead,
@@ -253,7 +252,7 @@ export async function saveSite(_prev: FormState, formData: FormData): Promise<Fo
     return { error: "Enter a valid business email address." };
   }
 
-  saveSettings(collect(formData));
+  saveSettingsSynced(collect(formData));
   revalidatePath("/", "layout");
   const page = field(formData, "page", 20);
   const dest = SECTIONS.includes(page as (typeof SECTIONS)[number])
@@ -433,7 +432,7 @@ export async function saveImage(_prev: FormState, formData: FormData): Promise<F
   }
 
   try {
-    saveSettings(withImage(current, target, url));
+    saveSettingsSynced(withImage(current, target, url));
   } catch {
     await removeMedia(url);
     return { error: "The image could not be saved. Try again." };
@@ -511,16 +510,16 @@ export async function saveVideo(_prev: FormState, formData: FormData): Promise<F
 
   try {
     if (target === "heroVideo") {
-      saveSettings({ heroVideo: url });
+      saveSettingsSynced({ heroVideo: url });
     } else if (target.startsWith("project")) {
       const index = projectIndexOf(target);
-      saveSettings({
+      saveSettingsSynced({
         projects: current.projects.map((project, i) =>
           i === index ? { ...project, video: url as string } : project,
         ),
       });
     } else {
-      saveSettings(withImage(current, target, ""));
+      saveSettingsSynced(withImage(current, target, ""));
     }
   } catch {
     await removeMedia(url);
@@ -544,7 +543,7 @@ export async function clearImage(_prev: FormState, formData: FormData): Promise<
   const previousVideo =
     index >= 0 ? (current.projects[index]?.video ?? "") : "";
 
-  saveSettings(withImage(current, target, ""));
+  saveSettingsSynced(withImage(current, target, ""));
   if (previous) await removeMedia(previous);
   if (previousVideo) await removeMedia(previousVideo);
   revalidatePath("/", "layout");
@@ -557,7 +556,7 @@ export async function setProjectMockup(formData: FormData): Promise<void> {
   const mockup = formData.get("mockup") === "on";
   if (index >= 0) {
     const current = getSettings();
-    saveSettings({
+    saveSettingsSynced({
       projects: current.projects.map((project, i) =>
         i === index ? { ...project, mockup } : project,
       ),
@@ -570,21 +569,21 @@ export async function setProjectMockup(formData: FormData): Promise<void> {
 export async function deleteEnquiry(formData: FormData): Promise<void> {
   if (!(await isAuthed())) redirect("/portdevfolio");
   const id = field(formData, "id", 40);
-  if (id) removeEnquiry(id);
+  if (id) await removeEnquiry(id);
   revalidatePath("/portdevfolio");
   redirect("/portdevfolio?saved=enquiry");
 }
 
 export async function readEnquiries(): Promise<void> {
   if (!(await isAuthed())) redirect("/portdevfolio");
-  markEnquiriesRead();
+  await markEnquiriesRead();
   revalidatePath("/portdevfolio");
   redirect("/portdevfolio?saved=enquiry");
 }
 
 export async function resetStats(): Promise<void> {
   if (!(await isAuthed())) redirect("/portdevfolio");
-  resetAnalytics();
+  await resetAnalytics();
   revalidatePath("/portdevfolio");
   redirect("/portdevfolio?saved=stats");
 }
@@ -592,7 +591,7 @@ export async function resetStats(): Promise<void> {
 export async function deleteEnquiryFrom(formData: FormData): Promise<void> {
   if (!(await isAuthed())) redirect("/portdevfolio");
   const id = field(formData, "id", 40);
-  if (id) removeEnquiry(id);
+  if (id) await removeEnquiry(id);
   revalidatePath("/portdevfolio");
   redirect("/portdevfolio/enquiries?saved=enquiry");
 }
@@ -633,7 +632,7 @@ export async function sweepUploads(): Promise<void> {
 export async function markEnquiryReadAction(formData: FormData): Promise<void> {
   if (!(await isAuthed())) redirect("/portdevfolio");
   const id = field(formData, "id", 40);
-  if (id) markEnquiryRead(id);
+  if (id) await markEnquiryRead(id);
   revalidatePath("/portdevfolio/enquiries");
   redirect(`/portdevfolio/enquiries/${id}`);
 }

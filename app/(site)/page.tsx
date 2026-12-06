@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { StudioFallbackSlot } from "@/components/project-mocks";
 import { principles, processSteps } from "@/lib/site";
-import { getSettings, type Project } from "@/lib/settings";
+import { getSettings, refreshSettings, type Project } from "@/lib/settings";
 import {
   HOME_CRUMB,
   keywords,
@@ -41,7 +42,8 @@ function EmphasisedHeading({ text }: { text: string }) {
   );
 }
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
+  await refreshSettings();
   const site = getSettings();
   return publicMetadata({
     title: site.tagline,
@@ -56,14 +58,23 @@ export function generateMetadata(): Metadata {
   });
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  await refreshSettings();
   const site = getSettings();
   const disciplines = site.capabilities.map((capability) => capability.title);
   const studioParagraphs = site.studioBody
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
-  const gallery = site.studioImages.filter(Boolean);
+  // Up to 3 gallery figures: every uploaded image, plus animated
+            // fallbacks to fill empty slots (never more than 3 fallbacks).
+            const galleryItems: { src: string; slot: number }[] = [];
+            for (const src of site.studioImages) {
+              if (src) galleryItems.push({ src, slot: galleryItems.length });
+            }
+            while (galleryItems.length < 3) {
+              galleryItems.push({ src: "", slot: galleryItems.length });
+            }
   const projects: Project[] = site.projects;
   const words = publishedTestimonials();
 
@@ -179,23 +190,25 @@ export default function HomePage() {
               ))}
             </div>
 
-            {gallery.length > 0 ? (
-              <div className={`studio__gallery studio__gallery--${Math.min(gallery.length, 3)}`}>
-                {gallery.map((src, i) => (
-                  <figure className="studio__figure" data-reveal key={src}>
+            <div className={`studio__gallery studio__gallery--${galleryItems.length}`}>
+              {galleryItems.map(({ src, slot }) => (
+                <figure className="studio__figure" data-reveal key={src || `fallback-${slot}`}>
+                  {src ? (
                     <Image
                       src={src}
                       alt=""
                       fill
-                      sizes="(max-width: 900px) 100vw, 50vw"
+                      sizes="(max-width: 900px) 100vw, 33vw"
                     />
-                    <span className="mono studio__figure__index">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                  </figure>
-                ))}
-              </div>
-            ) : null}
+                  ) : (
+                    <StudioFallbackSlot slot={slot} />
+                  )}
+                  <span className="mono studio__figure__index">
+                    {String(slot + 1).padStart(2, "0")}
+                  </span>
+                </figure>
+              ))}
+            </div>
 
             <div className="principles">
               {principles.map((principle, i) => (

@@ -5,6 +5,14 @@ import type { Project } from "@/lib/settings";
 
 export type MockVariant = "thumb" | "preview" | "full";
 
+export function StudioFallbackSlot({ slot }: { slot: number }) {
+  return (
+    <div className="pmk-stage pmk-stage--figure">
+      <StudioFallback slot={slot} />
+    </div>
+  );
+}
+
 function KilnStorefront({ interactive }: { interactive: boolean }) {
   const [cart, setCart] = useState(2);
   const [bumped, setBumped] = useState(false);
@@ -142,6 +150,36 @@ function VesselEditorial() {
           <span />
           <span />
         </div>
+      </div>
+    </div>
+  );
+}
+
+function StudioFallback({ slot }: { slot: number }) {
+  return (
+    <div className={`pmk pmk--studio pmk--studio-${slot + 1}`}>
+      <div className="pmk__chrome">
+        <span className="pmk__dot" />
+        <span className="pmk__dot" />
+        <span className="pmk__url">studio — {["craft", "tools", "space"][slot] ?? "work"}</span>
+        <span className="pmk__live">
+          <span className="pmk__pulse" /> Live
+        </span>
+      </div>
+      <div className="pmk__studio-body">
+        <div className="pmk__studio-canvas">
+          <span className="pmk__studio-shape pmk__studio-shape--1" />
+          <span className="pmk__studio-shape pmk__studio-shape--2" />
+          <span className="pmk__studio-shape pmk__studio-shape--3" />
+        </div>
+        <div className="pmk__studio-lines">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+      <div className="pmk__kiln-foot">
+        <span className="pmk__ticker">Designed and built in-house — every pixel considered</span>
       </div>
     </div>
   );

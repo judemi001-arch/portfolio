@@ -99,27 +99,43 @@
   "projects": [
     {
       "title": "Atlas",
+      "slug": "atlas",
       "discipline": "Brand system · Platform",
       "summary": "A complete identity system — wordmark, type scale, tokens and components — proving one language can hold a brand across web and product.",
-      "image": "/uploads/project0-1796496337920.png"
+      "body": "",
+      "image": "/uploads/project0-1796496337920.png",
+      "video": "",
+      "mockup": false
     },
     {
       "title": "Kiln",
+      "slug": "kiln",
       "discipline": "E-commerce · Art direction",
       "summary": "A storefront where product storytelling sets the buying pace: photography, editorial spacing and a checkout that stays out of the way.",
-      "image": ""
+      "body": "",
+      "image": "",
+      "video": "",
+      "mockup": false
     },
     {
       "title": "Morrow",
+      "slug": "morrow",
       "discipline": "Product design · Design system",
       "summary": "A dense product interface made legible — hierarchy, empty states, form behaviour and accessibility treated as part of the visual design.",
-      "image": ""
+      "body": "",
+      "image": "",
+      "video": "",
+      "mockup": false
     },
     {
       "title": "Vessel",
+      "slug": "vessel",
       "discipline": "Web experience · Motion",
       "summary": "An editorial site built on typographic scale, deliberate pacing and motion that confirms a decision rather than performs for attention.",
-      "image": "/uploads/project3-1796496363769.jpg"
+      "body": "",
+      "image": "/uploads/project3-1796496363769.jpg",
+      "video": "",
+      "mockup": false
     }
   ],
   "nav": [

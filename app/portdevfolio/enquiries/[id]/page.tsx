@@ -35,7 +35,7 @@ async function EnquiryView({ params }: { params: Promise<{ id: string }> }) {
   if (!(await isAuthed())) redirect("/portdevfolio");
 
   const { id } = await params;
-  const enquiry = getEnquiries().find((item) => item.id === id);
+  const enquiry = (await getEnquiries()).find((item) => item.id === id);
 
   if (!enquiry) {
     return (

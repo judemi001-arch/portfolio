@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, renameSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
+import { readDoc, writeDoc } from "@/lib/json-doc";
 import { join } from "node:path";
 import { engagements as defaultEngagements, faqs as defaultFaqs } from "@/lib/site";
 
@@ -372,7 +373,9 @@ function normalise(raw: unknown): Settings {
   };
 }
 
-export function getSettings(): Settings {
+let cache: Settings | null = null;
+
+function local(): Settings {
   try {
     return normalise(JSON.parse(readFileSync(FILE, "utf8")));
   } catch {
@@ -380,11 +383,28 @@ export function getSettings(): Settings {
   }
 }
 
+/** Sync read for components already inside a rendered tree. */
+export function getSettings(): Settings {
+  return cache ?? local();
+}
+
+/** Pull the latest settings (Vercel Blob in production) into the cache. */
+export async function refreshSettings(): Promise<Settings> {
+  const data = await readDoc<unknown>("site.json", () => null);
+  cache = data ? normalise(data) : local();
+  return cache;
+}
+
 export function saveSettings(input: Partial<Settings>): Settings {
   const next = normalise({ ...getSettings(), ...input });
-  const tmp = `${FILE}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`, "utf8");
-  renameSync(tmp, FILE);
+  cache = next;
+  return next;
+}
+
+/** Save and persist to Vercel Blob (plus a best-effort local mirror). */
+export async function saveSettingsSynced(input: Partial<Settings>): Promise<Settings> {
+  const next = saveSettings(input);
+  await writeDoc("site.json", next);
   return next;
 }
 

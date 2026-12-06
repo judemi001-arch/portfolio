@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { AdminPanel, type AdminSection } from "@/components/admin/admin-panel";
-import { getSettings, settingsUpdatedAt } from "@/lib/settings";
+import {getSettings, settingsUpdatedAt, refreshSettings } from "@/lib/settings";
 import {
   analyticsUpdatedAt,
   getAnalytics,
@@ -31,8 +31,9 @@ async function Panel({
   await connection();
   const { saved, removed } = await searchParams;
   const authed = await isAuthed();
+  await refreshSettings();
   const settings = getSettings();
-  const analytics = getAnalytics();
+  const analytics = await getAnalytics();
 
   const days = Array.from({ length: 14 }, (_, index) => {
     const date = new Date();
@@ -48,7 +49,7 @@ async function Panel({
       authed={authed}
       saved={saved}
       removed={removed}
-      enquiries={getEnquiries()}
+      enquiries={await getEnquiries()}
       words={getTestimonials()}
       analytics={{
         views: analytics.views,
