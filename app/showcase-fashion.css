@@ -1882,3 +1882,292 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* =========================================================
+   ATELIER NŌIR — FINAL UI CORRECTIONS
+   Button contrast, specificity and consistent radii.
+   Existing colour palette preserved.
+   ========================================================= */
+
+/* 1. BUTTON TEXT COLOUR — FIX CASCADING CONFLICTS */
+
+.anr .anr-btn {
+  color: var(--anr-ink);
+  border-radius: 12px;
+}
+
+.anr .anr-btn--solid,
+.anr .anr-btn--solid:hover {
+  background: var(--anr-deep);
+  border-color: var(--anr-deep);
+  color: #fff;
+}
+
+.anr .anr-btn--solid:hover {
+  background: var(--anr-accent-dark);
+  border-color: var(--anr-accent-dark);
+  color: #fff;
+}
+
+.anr .anr-btn--gold {
+  background: var(--anr-gold-bg);
+  border-color: var(--anr-accent);
+  color: var(--anr-accent-dark);
+}
+
+.anr .anr-btn--gold:hover {
+  background: var(--anr-gold-bg);
+  border-color: var(--anr-accent-dark);
+  color: var(--anr-accent-dark);
+}
+
+.anr .anr-linkbtn {
+  color: var(--anr-accent-dark);
+  border-radius: 8px;
+}
+
+.anr .anr-linkbtn:hover {
+  color: var(--anr-ink);
+}
+
+/* 2. HEADER AND NAVIGATION */
+
+.anr .anr-iconbtn {
+  color: var(--anr-ink);
+  border-radius: 50%;
+}
+
+.anr .anr-iconbtn:hover {
+  color: var(--anr-ink);
+}
+
+.anr .anr-nav button,
+.anr .anr-mobilenav button {
+  color: #686258;
+  border-radius: 8px;
+}
+
+.anr .anr-nav button:hover,
+.anr .anr-nav button[aria-current="page"],
+.anr .anr-mobilenav button:hover {
+  color: var(--anr-ink);
+}
+
+.anr .anr-burger {
+  color: var(--anr-ink);
+  border-radius: 11px;
+}
+
+/* 3. PRODUCT CARDS */
+
+.anr .anr-card {
+  border-radius: 13px;
+}
+
+.anr .anr-card__art {
+  border-radius: 12px 12px 0 0;
+}
+
+.anr .anr-card__name {
+  color: var(--anr-ink);
+  border-radius: 5px;
+}
+
+.anr .anr-card__name:hover {
+  color: var(--anr-accent-dark);
+}
+
+.anr .anr-card__fav {
+  color: #494238;
+  border-radius: 50%;
+}
+
+.anr .anr-card__fav:hover {
+  color: #a45d50;
+}
+
+.anr .anr-card__fav.is-on {
+  color: #a47d43;
+}
+
+.anr .anr-card__fav .anr-heart {
+  color: inherit;
+}
+
+/* 4. COLLECTION BUTTONS */
+
+.anr .anr-collection {
+  color: #332d25;
+  border-radius: 14px;
+}
+
+.anr .anr-collection:hover {
+  color: #332d25;
+}
+
+/* 5. FILTERS AND CATEGORY BUTTONS */
+
+.anr .anr-cats button {
+  color: #696257;
+  border-radius: 10px;
+}
+
+.anr .anr-cats button:hover {
+  color: var(--anr-ink);
+}
+
+.anr .anr-cats button[aria-pressed="true"] {
+  background: var(--anr-deep);
+  border-color: var(--anr-deep);
+  color: #fff;
+}
+
+.anr .anr-search input,
+.anr .anr-select select {
+  border-radius: 11px;
+  color: var(--anr-ink);
+}
+
+/* 6. LIMITED EDITION */
+
+.anr .anr-limited__item {
+  color: var(--anr-ink);
+  border-radius: 13px;
+  text-align: left;
+}
+
+.anr .anr-limited__item:hover {
+  border-color: #d8d0c2;
+}
+
+/* 7. PRODUCT DETAIL AND SIZE SELECTION */
+
+.anr .anr-detail {
+  border-radius: 18px;
+}
+
+.anr .anr-detail__art {
+  border-radius: 13px;
+}
+
+.anr .anr-thumb {
+  border-radius: 9px;
+}
+
+.anr .anr-thumb.is-on {
+  border-color: var(--anr-accent);
+}
+
+.anr .anr-sizes button {
+  color: var(--anr-ink);
+  border-radius: 9px;
+}
+
+.anr .anr-sizes button:hover {
+  border-color: var(--anr-accent);
+  color: var(--anr-ink);
+}
+
+.anr .anr-sizes button[aria-pressed="true"] {
+  background: var(--anr-deep);
+  border-color: var(--anr-deep);
+  color: #fff;
+}
+
+/* 8. SWATCHES AND QUANTITY CONTROLS */
+
+.anr .anr-swatch {
+  border-radius: 50%;
+}
+
+.anr .anr-qty {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.anr .anr-qty button {
+  color: var(--anr-ink);
+  border-radius: 0;
+}
+
+.anr .anr-qty button:hover {
+  background: #f1eee8;
+  color: var(--anr-ink);
+}
+
+/* 9. CLOSE BUTTONS */
+
+.anr .anr-close {
+  color: var(--anr-ink);
+  border-radius: 50%;
+}
+
+.anr .anr-close:hover {
+  color: var(--anr-ink);
+}
+
+/* 10. CART AND CHECKOUT */
+
+.anr .anr-drawer {
+  border-radius: 18px 0 0 18px;
+}
+
+.anr .anr-option {
+  border-radius: 12px;
+  color: var(--anr-ink);
+}
+
+.anr .anr-option:hover,
+.anr .anr-option.is-on {
+  color: var(--anr-ink);
+}
+
+.anr .anr-option span {
+  color: #746d62;
+}
+
+.anr .anr-option strong {
+  color: var(--anr-ink);
+}
+
+.anr .anr-stepnav .anr-btn {
+  border-radius: 12px;
+}
+
+/* 11. ACCOUNT, ORDERS AND EMPTY STATES */
+
+.anr .anr-account__card,
+.anr .anr-orders {
+  border-radius: 14px;
+}
+
+.anr .anr-status {
+  border-radius: 8px;
+}
+
+/* 12. TOAST AND MOBILE MENU */
+
+.anr .anr-toast {
+  border-radius: 12px;
+}
+
+.anr .anr-mobilenav {
+  border-radius: 0 0 13px 13px;
+}
+
+/* 13. DISABLED BUTTON READABILITY */
+
+.anr button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+/* 14. CONSISTENT KEYBOARD FOCUS */
+
+.anr button:focus-visible,
+.anr a:focus-visible,
+.anr input:focus-visible,
+.anr select:focus-visible {
+  outline: 2px solid var(--anr-accent);
+  outline-offset: 3px;
+}
