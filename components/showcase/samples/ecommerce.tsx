@@ -439,6 +439,7 @@ export function EcommerceSample() {
             <circle cx="11" cy="20" r="1.6" fill="currentColor" />
             <circle cx="18" cy="20" r="1.6" fill="currentColor" />
           </svg>
+          {cartCount > 0 && <span className="chp-cart__badge">{cartCount}</span>}
           <span>{cartCount > 0 ? `${cartCount} · ${naira(subtotal)}` : "Bag is empty"}</span>
         </button>
         <button

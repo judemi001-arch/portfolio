@@ -99,6 +99,16 @@ export const SHOWCASE_CATEGORIES: ShowcaseCategory[] = [
     swatch: ["#0b0e1a", "#22d3ee", "#6e6bff"],
     font: "sans",
   },
+  {
+    slug: "fashion",
+    label: "Fashion & lifestyle",
+    title: "Editorial commerce",
+    description:
+      "A premium fashion storefront: editorial browsing, variants, wishlist and a polished checkout — commerce with a house style.",
+    brand: "Atelier Nōir",
+    swatch: ["#f5f2ec", "#1c1a17", "#b08d57"],
+    font: "serif",
+  },
 ];
 
 export function findCategory(slug: string): ShowcaseCategory | undefined {

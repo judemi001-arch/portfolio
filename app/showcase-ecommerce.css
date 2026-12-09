@@ -158,6 +158,15 @@
 .chp-cart:hover { background: var(--chp-deep); }
 .chp-nav ~ .chp-cart { margin-left: 0; }
 .chp-cart__icon { width: 17px; height: 17px; }
+.chp-cart { position: relative; }
+.chp-cart__badge {
+ position: absolute; top: 2px; left: 26px;
+ background: var(--chp-orange); color: #fff;
+ font-size: 0.62rem; font-weight: 800;
+ min-width: 16px; height: 16px; border-radius: 999px;
+ display: grid; place-items: center; padding: 0 4px;
+ font-family: ui-monospace, monospace; line-height: 1;
+}
 
 .chp-burger {
   display: grid;

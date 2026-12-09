@@ -358,6 +358,10 @@
   padding: 7px 14px;
   font-weight: 700;
   font-size: 0.78rem;
+  min-width: 84px;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .mk-add:hover { background: var(--mk-mint); border-color: var(--mk-mint); color: #fff; }
 

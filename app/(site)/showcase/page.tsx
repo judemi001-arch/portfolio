@@ -26,7 +26,7 @@ export default function ShowcasePage() {
         <div className="container">
           <p className="mono eyebrow">Khalifa!! — Showcase</p>
           <h1 className="h2" style={{ marginTop: 26 }}>
-            Nine kinds of website,
+            Ten kinds of website,
             <br />
             <em className="italic">one standard.</em>
           </h1>

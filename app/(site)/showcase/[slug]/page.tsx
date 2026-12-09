@@ -23,6 +23,7 @@ import { RestaurantSample } from "@/components/showcase/samples/restaurant";
 import { PortfolioSample } from "@/components/showcase/samples/portfolio";
 import { RealEstateSample } from "@/components/showcase/samples/realestate";
 import { CryptoSample } from "@/components/showcase/samples/crypto";
+import { FashionSample } from "@/components/showcase/samples/fashion";
 
 const SAMPLES = {
   ecommerce: EcommerceSample,
@@ -34,6 +35,7 @@ const SAMPLES = {
   portfolio: PortfolioSample,
   realestate: RealEstateSample,
   crypto: CryptoSample,
+  fashion: FashionSample,
 } as const;
 
 export function generateStaticParams() {

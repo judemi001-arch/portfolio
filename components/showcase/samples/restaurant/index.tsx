@@ -224,6 +224,7 @@ function MenuOverlay({ item, onClose }: { item: MenuItem; onClose: () => void })
 
 export function RestaurantSample() {
   const [cat, setCat] = useState<string>(CATS[0]);
+  const [view, setView] = useState<"grid" | "list">("grid");
   const [detail, setDetail] = useState<MenuItem | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const navPanel = useRef<HTMLElement>(null);
@@ -326,7 +327,26 @@ export function RestaurantSample() {
               </button>
             ))}
           </div>
-          <div className="eg-menu__grid" role="tabpanel" aria-label={cat}>
+          <div className="eg-menu__controls">
+            <span className="eg-menu__count">{shown.length} plate{shown.length === 1 ? "" : "s"}</span>
+            <div className="eg-viewtoggle" role="group" aria-label="Menu layout">
+              <button type="button" aria-pressed={view === "grid"} className={view === "grid" ? "is-on" : ""} onClick={() => setView("grid")}>
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor">
+                  <rect x="1" y="1" width="6" height="6" rx="1" /><rect x="9" y="1" width="6" height="6" rx="1" />
+                  <rect x="1" y="9" width="6" height="6" rx="1" /><rect x="9" y="9" width="6" height="6" rx="1" />
+                </svg>
+                Grid
+              </button>
+              <button type="button" aria-pressed={view === "list"} className={view === "list" ? "is-on" : ""} onClick={() => setView("list")}>
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor">
+                  <rect x="1" y="2" width="14" height="3" rx="1" /><rect x="1" y="7" width="14" height="3" rx="1" />
+                  <rect x="1" y="12" width="14" height="3" rx="1" />
+                </svg>
+                List
+              </button>
+            </div>
+          </div>
+          <div className={view === "list" ? "eg-menu__grid eg-menu__grid--list" : "eg-menu__grid"} role="tabpanel" aria-label={cat}>
             {shown.map((item) => (
               <article className="eg-dish" key={item.id}>
                 <button type="button" className="eg-dish__art" onClick={() => setDetail(item)} aria-label={`View ${item.name}`}>
