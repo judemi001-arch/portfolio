@@ -1133,3 +1133,253 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================================
+   CHOPIFY — MOBILE GRID, BUTTON CONTRAST & UI FINISH
+   Existing colour palette preserved.
+   ========================================================= */
+
+/* ---------- Button text contrast ---------- */
+
+.chp button.chp-btn,
+.chp .chp-btn {
+  color: #fff;
+}
+
+.chp button.chp-btn--ghost,
+.chp .chp-btn--ghost {
+  color: var(--chp-deep);
+}
+
+.chp button.chp-link,
+.chp .chp-link {
+  color: var(--chp-orange);
+}
+
+.chp button.chp-cart,
+.chp .chp-cart {
+  color: #fff;
+}
+
+.chp button.chp-add,
+.chp .chp-add {
+  color: var(--chp-deep);
+}
+
+.chp button.chp-add:hover,
+.chp .chp-add:hover {
+  color: #fff;
+}
+
+.chp button.chp-chip,
+.chp .chp-chip {
+  color: var(--chp-soft);
+}
+
+.chp button.chp-chip[aria-pressed="true"],
+.chp .chp-chip[aria-pressed="true"] {
+  color: #fff;
+}
+
+.chp button.chp-chip--fav.is-on,
+.chp .chp-chip--fav.is-on {
+  color: var(--chp-deep);
+}
+
+.chp button.chp-nav__link,
+.chp .chp-nav__link {
+  color: var(--chp-soft);
+}
+
+.chp button.chp-nav__link.is-on,
+.chp .chp-nav__link.is-on {
+  color: var(--chp-deep);
+}
+
+.chp button.chp-iconbtn,
+.chp button.chp-modal__close,
+.chp button.chp-stepper button,
+.chp .chp-modal__close {
+  color: var(--chp-ink);
+}
+
+.chp button.chp-bag__remove,
+.chp .chp-bag__remove {
+  color: var(--chp-soft);
+}
+
+.chp button.chp-promo__row button,
+.chp .chp-promo__row button {
+  color: #fff;
+}
+
+.chp button.chp-mnav button,
+.chp .chp-mnav button {
+  color: var(--chp-ink);
+}
+
+.chp button.chp-card__name,
+.chp .chp-card__name {
+  color: var(--chp-ink);
+}
+
+.chp button.chp-vendor,
+.chp .chp-vendor {
+  color: var(--chp-soft);
+}
+
+.chp button.chp-vendor:hover,
+.chp .chp-vendor:hover {
+  color: var(--chp-orange);
+}
+
+.chp button.chp-fav,
+.chp .chp-fav {
+  color: var(--chp-soft);
+}
+
+/* ---------- Consistent rounded controls ---------- */
+
+.chp button,
+.chp input,
+.chp select {
+  font-family: inherit;
+}
+
+.chp button.chp-btn,
+.chp button.chp-btn--ghost,
+.chp button.chp-cart,
+.chp button.chp-add,
+.chp button.chp-chip,
+.chp button.chp-nav__link,
+.chp button.chp-promo__row button {
+  border-radius: 999px;
+}
+
+.chp .chp-card,
+.chp .chp-kitchen,
+.chp .chp-order,
+.chp .chp-account__card,
+.chp .chp-account__stats div,
+.chp .chp-addresses li,
+.chp .chp-option,
+.chp .chp-bag__items li {
+  border-radius: 16px;
+}
+
+.chp .chp-modal {
+  border-radius: 22px;
+}
+
+.chp .chp-bag {
+  border-radius: 20px 0 0 20px;
+}
+
+.chp .chp-bag__art,
+.chp .chp-kitchen__art,
+.chp .chp-store__banner-art svg {
+  border-radius: 12px;
+}
+
+/* ---------- Two cards per row on phones ---------- */
+
+@media (max-width: 600px) {
+  .chp .chp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .chp .chp-card {
+    min-width: 0;
+    border-radius: 14px;
+  }
+
+  .chp .chp-card__body {
+    padding: 9px 10px 11px;
+    gap: 4px;
+  }
+
+  .chp .chp-card__name h3 {
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+
+  .chp .chp-card__foot {
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .chp .chp-price {
+    font-size: 0.84rem;
+  }
+
+  .chp .chp-add {
+    font-size: 0.72rem;
+    padding: 7px 12px;
+  }
+
+  .chp .chp-fav {
+    width: 29px;
+    height: 29px;
+    top: 7px;
+    right: 7px;
+  }
+
+  .chp .chp-tag {
+    top: 7px;
+    left: 7px;
+    font-size: 0.55rem;
+    padding: 4px 7px;
+  }
+
+  .chp .chp-filterbar {
+    gap: 9px;
+  }
+
+  .chp .chp-cats {
+    gap: 6px;
+  }
+
+  .chp .chp-chip {
+    padding: 7px 11px;
+    font-size: 0.73rem;
+  }
+
+  .chp .chp-store .chp-grid {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+/* Very narrow phones */
+
+@media (max-width: 360px) {
+  .chp .chp-grid {
+    gap: 8px;
+  }
+
+  .chp .chp-card__body {
+    padding: 8px;
+  }
+
+  .chp .chp-add {
+    padding: 7px 9px;
+    font-size: 0.68rem;
+  }
+
+  .chp .chp-card__name h3 {
+    font-size: 0.76rem;
+  }
+}
+
+/* Mobile drawer should have rounded top corners */
+
+@media (max-width: 520px) {
+  .chp .chp-bag {
+    border-radius: 18px 18px 0 0;
+    height: 92%;
+    margin-top: auto;
+  }
+}
