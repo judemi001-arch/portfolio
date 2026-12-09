@@ -234,18 +234,6 @@ export function FashionSample() {
     setToast(`${p.name} added to bag`);
   };
 
-  const quickAdd = (p: Product) => {
-    setCart((c) => {
-      const i = c.findIndex((l) => l.id === p.id && l.size === p.sizes[0] && l.color === p.colors[0]);
-      if (i >= 0) {
-        const next = [...c];
-        next[i] = { ...next[i], qty: next[i].qty + 1 };
-        return next;
-      }
-      return [...c, { id: p.id, size: p.sizes[0], color: p.colors[0], qty: 1 }];
-    });
-    setToast(`${p.name} added to bag`);
-  };
 
   const changeQty = (i: number, delta: number) => {
     setCart((c) => {
