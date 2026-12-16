@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useActionState } from "react";
@@ -21,18 +22,21 @@ const CARRIED_KEYS = [
 
 function carriedPreferences(params: URLSearchParams): string[] {
   const lines: string[] = [];
+
   for (const key of CARRIED_KEYS) {
     const value = params.get(key);
     if (value) lines.push(`${key}: ${value}`);
   }
+
   return lines;
 }
 
 function Send() {
   const { pending } = useFormStatus();
+
   return (
     <button className="btn btn--solid btn--lg" type="submit" disabled={pending}>
-      <span>{pending ? "Sending…" : "Send enquiry"}</span>
+      <span>{pending ? "Sending…" : "Send message"}</span>
       <span aria-hidden="true">↗</span>
     </button>
   );
@@ -44,22 +48,23 @@ export function ContactForm() {
 
   const carried = carriedPreferences(params);
   const source = params.get("source") ?? "";
+
   const prefill = carried.length
     ? `${
         source === "playground"
-          ? "I explored designs in your Playground and would like something in this direction:"
-          : "I saw the Showcase example and would like something in this direction:"
+          ? "I tried out some designs in your Playground and would like to discuss a similar direction:"
+          : "I saw your Showcase example and would like to discuss something similar:"
       }\n\n${carried.join("\n")}\n\nAbout my project: `
     : undefined;
 
   if (state.sent) {
     return (
       <div className="enquiry__done" role="status">
-        <p className="mono eyebrow">Received</p>
-        <h3>Thank you — that is with us now.</h3>
+        <p className="mono eyebrow">Message received</p>
+        <h3>Thanks for getting in touch.</h3>
         <p>
-          We read every enquiry ourselves and reply to the address you gave,
-          usually within two working days.
+          We'll review your message and reply to your email, usually within
+          two working days.
         </p>
       </div>
     );
@@ -72,8 +77,9 @@ export function ContactForm() {
           <span>Your name</span>
           <input name="name" autoComplete="name" required maxLength={80} />
         </label>
+
         <label className="enquiry__field">
-          <span>Email</span>
+          <span>Email address</span>
           <input
             type="email"
             name="email"
@@ -86,23 +92,24 @@ export function ContactForm() {
 
       <div className="enquiry__row">
         <label className="enquiry__field">
-          <span>Company or organisation</span>
+          <span>Business name (optional)</span>
           <input name="company" autoComplete="organization" maxLength={120} />
         </label>
+
         <label className="enquiry__field">
-          <span>Ideal timeline</span>
+          <span>When would you like to start?</span>
           <select name="timeline" defaultValue="">
-            <option value="">Not decided yet</option>
+            <option value="">I'm flexible</option>
             <option value="As soon as possible">As soon as possible</option>
             <option value="Within a month">Within a month</option>
-            <option value="One to three months">One to three months</option>
+            <option value="One to three months">Within 1–3 months</option>
             <option value="Later this year">Later this year</option>
           </select>
         </label>
       </div>
 
       <label className="enquiry__field enquiry__field--full">
-        <span>About the project</span>
+        <span>Tell us about your project</span>
         <textarea
           name="message"
           rows={7}
@@ -110,15 +117,17 @@ export function ContactForm() {
           minLength={20}
           maxLength={4000}
           defaultValue={prefill}
-      placeholder="What you are building, who it is for, what it needs to do and anything else we should know."
+          placeholder="What does your business do? What would you like us to build? Tell us anything that will help us understand the project."
         />
-        <small>As much detail as you like — up to 4,000 characters.</small>
- </label>
+        <small>A little detail helps us understand what you need.</small>
+      </label>
 
       {carried.length ? (
         <p className="enquiry__note" role="note">
-          Carried from the {source === "playground" ? "Playground" : "Showcase"}: {" "} 
-          {carried.join(" · ")}. Creative preferences, not a specification.
+          Your selections from the{" "}
+          {source === "playground" ? "Playground" : "Showcase"}:{" "}
+          {carried.join(" · ")}. These give us an idea of your preferences;
+          we can discuss the details together.
         </p>
       ) : null}
 
@@ -140,7 +149,7 @@ export function ContactForm() {
       <div className="enquiry__foot">
         <Send />
         <p className="enquiry__note">
-          Your details are used only to reply to this enquiry.
+          We'll only use your details to respond to your message.
         </p>
       </div>
     </form>

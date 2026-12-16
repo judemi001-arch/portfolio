@@ -125,7 +125,7 @@ export default async function HomePage() {
                 <p>{site.heroLede}</p>
 
                 <a className="btn" href="#contact">
-                  <span>Tell us about your project</span>
+                  <span>Start a conversation</span>
                   <span aria-hidden="true">↗</span>
                 </a>
               </div>
@@ -160,12 +160,12 @@ export default async function HomePage() {
         <div className="hero__foot">
           <div className="container">
             <dl className="hero__meta">
-              <dt>What we work on</dt>
+              <dt>Our work</dt>
               <dd>Websites · Software · Identity</dd>
             </dl>
 
             <dl className="hero__meta">
-              <dt>Location</dt>
+              <dt>Based</dt>
               <dd>{site.location}</dd>
             </dl>
           </div>
@@ -194,7 +194,7 @@ export default async function HomePage() {
         <div className="container studio__grid">
           <div className="studio__sticky">
             <p className="mono eyebrow" data-reveal>
-              01 — The studio
+              01 — About
             </p>
           </div>
 
@@ -272,7 +272,7 @@ export default async function HomePage() {
           <div className="work__head">
             <div data-reveal>
               <p className="mono eyebrow" style={{ marginBottom: 26 }}>
-                02 — Projects
+                02 — Selected work
               </p>
 
               <h2 className="h2" id="work-title">
@@ -300,11 +300,11 @@ export default async function HomePage() {
           <div className="container">
             <div className="words__head">
               <p className="mono eyebrow" data-reveal>
-                03 — Client feedback
+                03 — From our clients
               </p>
 
               <h2 className="h2" id="words-title" data-reveal>
-                What clients <em className="italic">say.</em>
+                A few kind <em className="italic">words.</em>
               </h2>
             </div>
 
@@ -337,7 +337,7 @@ export default async function HomePage() {
         <div className="container">
           <div className="cap__head">
             <p className="mono eyebrow" data-reveal>
-              04 — Services
+              04 — What we do
             </p>
 
             <div>
@@ -375,12 +375,12 @@ export default async function HomePage() {
 
           <div className="philosophy">
             <p className="mono eyebrow" data-reveal>
-              What matters
+              Our approach
             </p>
 
             <blockquote className="philosophy__quote" data-reveal>
-              Good design gets people's attention. Good development makes sure
-              the site works when they use it.
+              A website should look good, make sense to use and do what your
+              business needs it to do.
             </blockquote>
           </div>
         </div>
@@ -395,7 +395,7 @@ export default async function HomePage() {
           <div className="process__head">
             <div data-reveal>
               <p className="mono eyebrow" style={{ marginBottom: 26 }}>
-                05 — Project types
+                05 — Ways we can help
               </p>
 
               <h2 className="h2" id="engagements-title">
@@ -441,17 +441,17 @@ export default async function HomePage() {
           <div className="process__head">
             <div data-reveal>
               <p className="mono eyebrow" style={{ marginBottom: 26 }}>
-                06 — How we work
+                06 — The process
               </p>
 
               <h2 className="h2" id="process-title">
-                A clear plan. A proper <em className="italic">finish.</em>
+                From first conversation to <em className="italic">launch.</em>
               </h2>
             </div>
 
             <p className="small" style={{ maxWidth: 320 }} data-reveal>
-              You'll know what happens at each stage, what we need from you
-              and when you can expect to see progress.
+              We keep you involved throughout the project. You'll know what
+              we're working on, when we need your input and what comes next.
             </p>
           </div>
 
@@ -480,11 +480,11 @@ export default async function HomePage() {
         <div className="container faq">
           <div className="faq__head">
             <p className="mono eyebrow" data-reveal>
-              07 — Questions
+              07 — Common questions
             </p>
 
             <h2 className="h2" id="faq-title" data-reveal>
-              Before we <em className="italic">start.</em>
+              Good to <em className="italic">know.</em>
             </h2>
 
             <p className="small faq__intro" data-reveal>
@@ -515,7 +515,7 @@ export default async function HomePage() {
         <div className="container cta__inner">
           <div>
             <p className="mono eyebrow" style={{ marginBottom: 34 }} data-reveal>
-              08 — Contact
+              08 — Get in touch
             </p>
 
             <h2 className="cta__title" id="cta-title" data-reveal>

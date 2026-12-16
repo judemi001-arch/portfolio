@@ -1,83 +1,83 @@
 
 export const principles = [
   {
-    title: "Purpose",
-    copy: "Before we design anything, we establish what it needs to achieve, who it needs to reach and what a successful result looks like.",
+    title: "Clear direction",
+    copy: "We start by understanding your business, your customers and what you need the website or product to do. That guides the decisions we make throughout the project.",
   },
   {
-    title: "Simplicity",
-    copy: "We keep interfaces focused and easy to use. Every element should have a reason to be there.",
+    title: "Easy to use",
+    copy: "We keep things straightforward. Visitors should be able to find what they need, understand your offer and take the next step without confusion.",
   },
   {
-    title: "Attention",
-    copy: "Typography, spacing, transitions and the smallest interactions all matter. We take the time to get them right.",
+    title: "Thoughtful design",
+    copy: "We pay attention to the details that shape the experience, from typography and spacing to page layouts and small interactions.",
   },
   {
-    title: "Performance",
-    copy: "A good-looking website is only useful if it works well. We build with speed, accessibility and reliability in mind.",
+    title: "Built to work",
+    copy: "We care about how a website looks, but also how it performs. Pages should load quickly, work across devices and remain dependable.",
   },
 ];
 
 export const engagements = [
   {
-    title: "Website design & development",
-    copy: "A complete website for your business, from the first layout to the finished build. Ideal for companies that need a professional online presence and a clear way to reach customers.",
+    title: "Websites for businesses",
+    copy: "A website built around your business, its services and the people you want to reach. We handle the design and development, including the pages and features your business needs.",
     detail: "Typically 4–8 weeks",
   },
   {
-    title: "Digital products",
-    copy: "Web applications, dashboards and business tools designed around the people who use them. We plan the user experience and build the product, with room for future improvements.",
+    title: "Web applications",
+    copy: "Custom online tools for businesses that need more than a standard website. This could be a customer portal, booking system, dashboard or a platform built around the way you work.",
     detail: "Typically 6–12 weeks",
   },
   {
     title: "Brand identity",
-    copy: "A visual identity that gives your business a recognisable look. This can include logo design, typography, colours and practical guidelines for using them consistently.",
+    copy: "A consistent visual style for your business, including logo design, colours and typography. The result is an identity you can use across your website and other materials.",
     detail: "Typically 3–6 weeks",
   },
 ];
 
 export const faqs = [
   {
-    q: "How do I start a project?",
-    a: "Send us a message explaining your business, what you want to build and what you hope to achieve. We'll review the details and get back to you, usually within two working days, to discuss the next step.",
+    q: "How do we get started?",
+    a: "Send us a message with a little information about your business and what you have in mind. We'll look through the details and reply, usually within two working days, so we can discuss the project.",
   },
   {
-    q: "What will you need from me?",
-    a: "We'll need to understand your business, your customers and the goals for the project. You'll also need to provide relevant content, feedback and access to any existing materials. We'll guide you through everything as the work progresses.",
+    q: "What do you need from me?",
+    a: "We'll need some background on your business, the people you want to reach and what you want the project to achieve. Any existing text, images, branding or examples you like will also help. We'll let you know what else is needed as we go.",
   },
   {
-    q: "Can I update my website after launch?",
-    a: "That depends on the project and the editing tools included in its scope. We'll explain what you can manage yourself before work begins and show you how to make those changes before handover.",
+    q: "Can I update the website myself?",
+    a: "Yes, where the project includes an editing system. We'll agree on which parts you need to manage, build the appropriate tools and show you how to use them before handover.",
   },
   {
-    q: "How much does a project cost?",
-    a: "The price depends on what you need, how much work is involved and the features required. Once we've discussed the project, we'll provide a clear proposal with the agreed scope, price and estimated timeline.",
+    q: "How much will it cost?",
+    a: "It depends on the size of the project and the features involved. After discussing what you need, we'll send you a proposal explaining the work, the price and the expected timeline.",
   },
   {
-    q: "Do you offer support after launch?",
-    a: "Yes. We can help with maintenance, updates and further development if you need ongoing support. You'll also receive the agreed project files and handover information when the work is complete.",
+    q: "Can you help after the website goes live?",
+    a: "Yes. If you need help with updates, maintenance or additional features, we can discuss ongoing support. We'll also provide the agreed files, access details and handover instructions when the project is complete.",
   },
 ];
 
 export const processSteps = [
   {
     index: "01",
-    title: "Understand",
-    copy: "We discuss your business, your audience and what the project needs to accomplish. This gives us a clear starting point.",
+    title: "A conversation",
+    copy: "We talk through your business, what you need and who the project is for. This helps us understand the problem before suggesting a solution.",
   },
   {
     index: "02",
-    title: "Plan",
-    copy: "We agree on the pages, features, visual direction, scope and timeline before development begins.",
+    title: "Agree on the plan",
+    copy: "We settle the scope, pages, features, design direction and timeline. You'll know what is included and what the project will involve before work begins.",
   },
   {
     index: "03",
-    title: "Design",
-    copy: "We develop the visual direction and turn it into working page layouts and interfaces. You'll review the work and provide feedback along the way.",
+    title: "Work on the design",
+    copy: "We put together the layouts and visual direction, then share them with you for feedback. We make the agreed changes before moving into development.",
   },
   {
     index: "04",
-    title: "Build & launch",
-    copy: "We develop the approved designs, test the finished product and prepare it for launch. You'll receive the agreed files, access and handover guidance.",
+    title: "Build and hand over",
+    copy: "We develop the approved design, check that everything works and prepare the project for launch. Once it's ready, we hand over the agreed files, access and instructions.",
   },
 ];

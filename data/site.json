@@ -2,20 +2,20 @@
 {
   "name": "khalifa!",
   "tagline": "Independent web design & development studio",
-  "description": "khalifa! is an independent studio designing and developing business websites, online stores and web applications.",
+  "description": "khalifa! designs and develops websites, online stores and web applications for businesses. We handle the design, development and launch of each project.",
   "email": "hello@khalifa.studio",
   "phone": "",
   "whatsapp": "2348038273488",
-  "location": "Independent · Working worldwide",
-  "eyebrow": "khalifa! · Independent digital studio",
+  "location": "Working independently, worldwide",
+  "eyebrow": "Independent web design & development",
   "heroTitle": "Websites and software,\nbuilt to do their job.",
-  "heroLede": "We design and develop business websites, online stores and web applications. From the first design to the working product, the work is handled by one studio.",
+  "heroLede": "We design and develop websites, online stores and web applications. You work directly with us from the first discussion through design, development and launch.",
   "heroImage": "",
   "heroVideo": "/uploads/hero-film-2026-12-05-2027-299ef3.mp4",
-  "workTitle": "A look at the\nwork we've done.",
-  "workNote": "A selection of website, identity and application concepts.",
-  "studioTitle": "A small studio, involved in every detail.",
-  "studioBody": "khalifa! is an independent digital studio focused on website design, software development and digital products. We take projects from the initial idea through design, development and launch, keeping the process under one roof.\r\n\r\nYou work directly with the people doing the work. We discuss the requirements, explain the decisions and keep you involved as the project develops. No unnecessary layers between you and the work, and no features added just to make a project look more complicated.",
+  "workTitle": "Our work.",
+  "workNote": "A selection of website and software projects, including design concepts and demonstrations.",
+  "studioTitle": "About us.",
+  "studioBody": "khalifa! is an independent web design and development studio. We work with businesses that need a website, an online store or software built around the way they operate.\n\nYou deal directly with the people working on your project. We discuss what you need, agree on the work before it begins and keep you informed as it develops. We don't add features simply to make a project bigger. The aim is to build something useful, make it work properly and give you a clear handover.",
   "studioImage": "",
   "studioImages": [
     "",
@@ -27,112 +27,112 @@
     "",
     ""
   ],
-  "capabilitiesIntro": "We handle both the design and the development. That means you can bring us a business website, an online store or a more complex application without having to coordinate separate teams.",
+  "capabilitiesIntro": "We design and build websites and software. Whether you need a straightforward business website or an application with user accounts and dashboards, we can discuss the requirements and plan the work.",
   "capabilities": [
     {
       "title": "Business websites",
-      "copy": "Websites that explain what your business offers, answer customers' questions and make it easy to get in touch. We handle the page structure, visual design and development."
+      "copy": "A website that tells people what your business does, explains your services and makes it easy for potential customers to contact you. We plan the pages, design the layouts and build the finished site."
     },
     {
       "title": "Web applications",
-      "copy": "Custom software that runs in the browser, from customer-facing platforms to internal business tools. We build the screens, features and workflows around the actual requirements."
+      "copy": "Software that people use through a web browser. This can include customer platforms, booking systems, business tools and other applications built around your requirements."
     },
     {
       "title": "Online stores",
-      "copy": "E-commerce websites with product listings, categories, shopping carts and checkout flows. We focus on making it straightforward for customers to find and buy what they need."
+      "copy": "Online shops where customers can browse products, view product details, add items to a cart and place orders. The features depend on what you sell and how you want to manage your store."
     },
     {
       "title": "Brand identity",
-      "copy": "Logo design, typography, colour selection and visual guidelines. The result is a consistent identity that can be used across your website, documents and other business materials."
+      "copy": "Logo design, typography and colours for your business. We can also prepare simple guidelines so your identity is used consistently across your website and other materials."
     },
     {
-      "title": "Portals & dashboards",
-      "copy": "Secure areas where customers, staff or administrators can sign in, view information and complete tasks. Features are planned around the people who will use them."
+      "title": "Portals and dashboards",
+      "copy": "Private areas where customers, staff or administrators can sign in, view information and carry out tasks. We agree on the required access levels and features before development."
     },
     {
-      "title": "Animation & interaction",
-      "copy": "Page transitions, scrolling effects and interactive elements that respond to visitors. Every effect should support the experience without slowing the site down or getting in the way."
+      "title": "Animation and interaction",
+      "copy": "Movement, transitions and interactive details that make a website easier and more engaging to use. We keep these effects appropriate to the design and the devices visitors use."
     }
   ],
-  "engagementsIntro": "You can commission a complete website, a custom application or an identity for your business. If you need more than one, we can plan the work as a single project.",
+  "engagementsIntro": "You can ask us to design and build a website, develop an application or create a visual identity. If your project needs several of these, we can plan them together.",
   "engagements": [
     {
-      "title": "Website design & development",
-      "copy": "A complete website for your business, including page planning, visual design, responsive development and launch. Suitable for businesses that need to explain their services, show their work and receive enquiries online.",
+      "title": "Website design and development",
+      "copy": "A complete website for your business. This includes planning the pages, designing the layouts, building the site for different screen sizes and preparing it for launch.",
       "detail": "Typical timeline: 4–8 weeks"
     },
     {
       "title": "Custom web applications",
-      "copy": "A web-based product built around your business requirements. This can include user accounts, dashboards, forms, payments, administrative tools and other features your users need.",
+      "copy": "An application built around a particular business need. Depending on the project, it may include user accounts, dashboards, forms, payments, reports and administrative tools.",
       "detail": "Typical timeline: 6–12 weeks"
     },
     {
       "title": "Brand identity design",
-      "copy": "A complete visual identity for a new or existing business. Depending on the brief, this can include a logo, typography, colour palette and guidelines for using the identity.",
+      "copy": "A visual identity for a new or existing business. The work can include a logo, typography, colour palette and guidelines for using them.",
       "detail": "Typical timeline: 3–6 weeks"
     }
   ],
-  "faqsIntro": "Straight answers to common questions about projects, pricing and delivery.",
+  "faqsIntro": "A few things you may want to know before getting in touch.",
   "faqs": [
     {
       "q": "How do I start a project?",
-      "a": "Use the enquiry form to tell us about your business, what you want built and what you need it to achieve. We'll review your message and usually respond within two working days. If the project is a good fit, we'll discuss the requirements and prepare a proposal."
+      "a": "Send us an enquiry explaining your business and what you need. We'll review your message and usually reply within two working days. If we're a good fit for the project, we'll arrange a discussion and work out the next steps."
     },
     {
-      "q": "What information do you need before starting?",
-      "a": "We'll need to understand your business, who the project is for and what it needs to do. Any existing logo, text, images or examples you can share will also help. You don't need to have everything prepared before contacting us."
+      "q": "What do I need before contacting you?",
+      "a": "You only need an idea of what you want to achieve. It helps if you can tell us about your business, your customers and the problem you're trying to solve. Existing logos, text, images or examples are useful, but you don't need to have everything ready."
     },
     {
-      "q": "Will I be able to manage the website myself?",
-      "a": "Where content management is included in the agreed scope, you'll be able to update the relevant text, images or other content yourself. We'll explain exactly what you can manage and demonstrate how to use it before handover."
+      "q": "Can I update my website myself?",
+      "a": "That depends on the features agreed for your project. If an editing area or content management system is included, we'll show you how to use it before handover. We'll explain what you can update and what requires development work."
     },
     {
-      "q": "How much will my project cost?",
-      "a": "The cost depends on the size of the project, the features required and the amount of design and development involved. After discussing your requirements, we'll send you a proposal setting out the work, price and expected delivery period."
+      "q": "How much does a project cost?",
+      "a": "The price depends on the work involved, the features you need and the project timeline. After discussing the requirements, we'll send you a proposal explaining what is included, how much it costs and when we expect to deliver it."
     },
     {
-      "q": "What happens when the project is finished?",
-      "a": "We'll test the agreed features, prepare the project for launch and provide the handover information. If you need help after launch, we can discuss maintenance, technical support or additional development separately."
+      "q": "Can you help after the website launches?",
+      "a": "Yes. We can discuss ongoing maintenance, updates and further development. The support available and its cost will be agreed separately so you know what is covered."
     }
   ],
-  "ctaTitle": "Let's discuss your project.",
-  "ctaNote": "Tell us what your business does, what you want to build and what the finished result needs to achieve. We'll review your enquiry and get back to you personally.",
+  "ctaTitle": "Tell us what you need.",
+  "ctaNote": "Give us an idea of what you're planning, who it is for and what you want it to do. We'll read your message and get back to you to discuss the project.",
   "projects": [
     {
-      "title": "Business Platform",
+      "title": "Business Website Concept",
       "slug": "atlas",
-      "discipline": "Brand identity · Web platform",
-      "summary": "A business platform concept combining a visual identity with a website and product interface. The project explores how the same branding can be applied consistently across different parts of a product.",
+      "discipline": "Business website · Web platform",
+      "summary": "A demonstration of a business website and its supporting platform. It explores how a company can present its services and give visitors a clear way to find information.",
       "body": "",
       "image": "/uploads/project0-1796496337920.png",
       "video": "",
       "mockup": false
     },
     {
-      "title": "Online Store",
+      "title": "E-commerce Store Concept",
       "slug": "kiln",
-      "discipline": "E-commerce · Website development",
-      "summary": "An online shop concept with product categories, product pages and a shopping experience designed to help customers browse a catalogue and complete an order.",
+      "discipline": "Online store · E-commerce",
+      "summary": "A demonstration online store with product categories, product pages and a shopping journey designed to help customers browse items and place orders.",
       "body": "",
       "image": "",
       "video": "",
       "mockup": false
     },
     {
-      "title": "Management Dashboard",
+      "title": "Business Management Dashboard",
       "slug": "morrow",
-      "discipline": "Web application · Interface design",
-      "summary": "A dashboard concept for presenting business information in one place. The interface focuses on readable data, clear navigation and controls for common tasks.",
+      "discipline": "Web application · Dashboard",
+      "summary": "A dashboard demonstration showing how business information and everyday management tasks can be organised in one application.",
       "body": "",
       "image": "",
       "video": "",
       "mockup": false
     },
     {
-      "title": "Editorial Website",
+      "title": "Editorial Website Concept",
       "slug": "vessel",
-      "discipline": "Website design · Editorial layout",
-      "summary": "An editorial website concept built around articles and visual content, using strong typography, structured page layouts and responsive image presentation.",
+      "discipline": "Editorial website · Web design",
+      "summary": "A website concept for publishing articles and visual content, with an emphasis on readable typography, clear page layouts and responsive images.",
       "body": "",
       "image": "/uploads/project3-1796496363769.jpg",
       "video": "",
@@ -142,11 +142,11 @@
   "maintenance": false,
   "nav": [
     {
-      "label": "Work",
+      "label": "Our work",
       "href": "#work"
     },
     {
-      "label": "Studio",
+      "label": "About",
       "href": "#studio"
     },
     {
@@ -154,7 +154,7 @@
       "href": "#capabilities"
     },
     {
-      "label": "Process",
+      "label": "Our process",
       "href": "#process"
     }
   ],
