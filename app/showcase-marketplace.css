@@ -941,3 +941,39 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Keep product card content within its boundaries */
+.mk-card {
+  min-width: 0;
+}
+
+.mk-card__body {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.mk-card__foot {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.mk-card__foot > div {
+  min-width: 0;
+  flex: 1 1 90px;
+}
+
+.mk-add {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 680px) {
+  .mk-card__foot {
+    align-items: stretch;
+  }
+
+  .mk-add {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
