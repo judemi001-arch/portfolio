@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Image from "next/image";
 import { StudioFallbackSlot } from "@/components/project-mocks";
@@ -17,10 +18,12 @@ import { HeroVideo } from "@/components/hero-video";
 
 function TitleLines({ text }: { text: string }) {
   const lines = text.split("\n").filter((line) => line.trim().length > 0);
+
   return (
     <>
       {lines.map((line, i) => {
         const last = i === lines.length - 1 && lines.length > 1;
+
         return (
           <span className="line" key={`${i}-${line}`}>
             <span>{last ? <em>{line}</em> : line}</span>
@@ -34,6 +37,7 @@ function TitleLines({ text }: { text: string }) {
 function EmphasisedHeading({ text }: { text: string }) {
   const words = text.trim().split(/\s+/);
   const last = words.pop() ?? "";
+
   return (
     <>
       {words.join(" ")}{" "}
@@ -45,52 +49,61 @@ function EmphasisedHeading({ text }: { text: string }) {
 export async function generateMetadata(): Promise<Metadata> {
   await refreshSettings();
   const site = getSettings();
+
   return publicMetadata({
     title: site.tagline,
     description: site.heroLede || site.description,
     path: "/",
     keywords: keywords(
       "independent digital studio",
-      "premium websites",
-      "product interfaces",
-      "brand systems",
+      "website design and development",
+      "web applications",
+      "digital product development",
     ),
   });
 }
 
 export default async function HomePage() {
   await refreshSettings();
+
   const site = getSettings();
   const disciplines = site.capabilities.map((capability) => capability.title);
+
   const studioParagraphs = site.studioBody
     .split(/\n\s*\n/)
-    .map((p) => p.trim())
+    .map((paragraph) => paragraph.trim())
     .filter(Boolean);
-  // Up to 3 gallery figures: every uploaded image, plus animated
-            // fallbacks to fill empty slots (never more than 3 fallbacks).
-            const galleryItems: { src: string; slot: number }[] = [];
-            for (const src of site.studioImages) {
-              if (src) galleryItems.push({ src, slot: galleryItems.length });
-            }
-            while (galleryItems.length < 3) {
-              galleryItems.push({ src: "", slot: galleryItems.length });
-            }
+
+  const galleryItems: { src: string; slot: number }[] = [];
+
+  for (const src of site.studioImages) {
+    if (src) {
+      galleryItems.push({ src, slot: galleryItems.length });
+    }
+  }
+
+  while (galleryItems.length < 3) {
+    galleryItems.push({ src: "", slot: galleryItems.length });
+  }
+
   const projects: Project[] = site.projects;
   const words = await publishedTestimonials();
 
   return (
     <div id="top">
-    <JsonLd
-      data={webPageGraph({
-        path: "/",
-        name: site.tagline,
-        description: site.description,
-        crumbs: [HOME_CRUMB],
-        image: site.heroImage || undefined,
-      })}
-    />
+      <JsonLd
+        data={webPageGraph({
+          path: "/",
+          name: site.tagline,
+          description: site.description,
+          crumbs: [HOME_CRUMB],
+          image: site.heroImage || undefined,
+        })}
+      />
+
       <section className="hero s-ink" aria-labelledby="hero-title">
         <div className="hero__scene" aria-hidden="true" />
+
         {site.heroImage ? (
           <div
             className="hero__backdrop"
@@ -110,17 +123,24 @@ export default async function HomePage() {
 
               <div className="hero__body">
                 <p>{site.heroLede}</p>
+
                 <a className="btn" href="#contact">
-                  <span>Start a project</span>
+                  <span>Tell us about your project</span>
                   <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
 
             <div className="hero__art" aria-hidden="true">
-              <div className="hero__frame" data-media={site.heroVideo ? "film" : "still"}>
+              <div
+                className="hero__frame"
+                data-media={site.heroVideo ? "film" : "still"}
+              >
                 {site.heroVideo ? (
-                  <HeroVideo src={site.heroVideo} poster={site.heroImage} />
+                  <HeroVideo
+                    src={site.heroVideo}
+                    poster={site.heroImage}
+                  />
                 ) : site.heroImage ? (
                   <Image
                     src={site.heroImage}
@@ -140,11 +160,12 @@ export default async function HomePage() {
         <div className="hero__foot">
           <div className="container">
             <dl className="hero__meta">
-              <dt>Discipline</dt>
-              <dd>Identity · Web · Product</dd>
+              <dt>What we work on</dt>
+              <dd>Websites · Software · Identity</dd>
             </dl>
+
             <dl className="hero__meta">
-              <dt>Based</dt>
+              <dt>Location</dt>
               <dd>{site.location}</dd>
             </dl>
           </div>
@@ -165,7 +186,11 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <section className="s-milk section" id="studio" aria-labelledby="studio-title">
+      <section
+        className="s-milk section"
+        id="studio"
+        aria-labelledby="studio-title"
+      >
         <div className="container studio__grid">
           <div className="studio__sticky">
             <p className="mono eyebrow" data-reveal>
@@ -190,9 +215,15 @@ export default async function HomePage() {
               ))}
             </div>
 
-            <div className={`studio__gallery studio__gallery--${galleryItems.length}`}>
+            <div
+              className={`studio__gallery studio__gallery--${galleryItems.length}`}
+            >
               {galleryItems.map(({ src, slot }) => (
-                <figure className="studio__figure" data-reveal key={src || `fallback-${slot}`}>
+                <figure
+                  className="studio__figure"
+                  data-reveal
+                  key={src || `fallback-${slot}`}
+                >
                   {src ? (
                     <Image
                       src={src}
@@ -203,6 +234,7 @@ export default async function HomePage() {
                   ) : (
                     <StudioFallbackSlot slot={slot} />
                   )}
+
                   <span className="mono studio__figure__index">
                     {String(slot + 1).padStart(2, "0")}
                   </span>
@@ -221,6 +253,7 @@ export default async function HomePage() {
                   <span className="mono principle__index">
                     {String(i + 1).padStart(2, "0")}
                   </span>
+
                   <h3>{principle.title}</h3>
                   <p>{principle.copy}</p>
                 </div>
@@ -230,17 +263,23 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="s-ink section" id="work" aria-labelledby="work-title">
+      <section
+        className="s-ink section"
+        id="work"
+        aria-labelledby="work-title"
+      >
         <div className="container">
           <div className="work__head">
             <div data-reveal>
               <p className="mono eyebrow" style={{ marginBottom: 26 }}>
-                02 — Selected work
+                02 — Projects
               </p>
+
               <h2 className="h2" id="work-title">
                 <EmphasisedHeading text={site.workTitle} />
               </h2>
             </div>
+
             {site.workNote ? (
               <p className="work__note" data-reveal>
                 {site.workNote}
@@ -253,14 +292,19 @@ export default async function HomePage() {
       </section>
 
       {words.length > 0 ? (
-        <section className="s-milk section words" id="words" aria-labelledby="words-title">
+        <section
+          className="s-milk section words"
+          id="words"
+          aria-labelledby="words-title"
+        >
           <div className="container">
             <div className="words__head">
               <p className="mono eyebrow" data-reveal>
-                03 — Words
+                03 — Client feedback
               </p>
+
               <h2 className="h2" id="words-title" data-reveal>
-                In their <em className="italic">own words.</em>
+                What clients <em className="italic">say.</em>
               </h2>
             </div>
 
@@ -273,6 +317,7 @@ export default async function HomePage() {
                   style={{ "--d": `${(i % 3) * 70}ms` } as React.CSSProperties}
                 >
                   <blockquote>{word.quote}</blockquote>
+
                   <figcaption>
                     <strong>{word.name}</strong>
                     {word.role ? <span>{word.role}</span> : null}
@@ -292,12 +337,14 @@ export default async function HomePage() {
         <div className="container">
           <div className="cap__head">
             <p className="mono eyebrow" data-reveal>
-              04 — Capabilities
+              04 — Services
             </p>
+
             <div>
               <h2 className="h2" id="capabilities-title" data-reveal>
-                What we <em className="italic">make.</em>
+                What we <em className="italic">do.</em>
               </h2>
+
               <p className="cap__intro" data-reveal style={{ marginTop: 28 }}>
                 {site.capabilitiesIntro}
               </p>
@@ -315,8 +362,10 @@ export default async function HomePage() {
                 <span className="cap-row__index">
                   {String(i + 1).padStart(2, "0")}
                 </span>
+
                 <h3 className="cap-row__title">{cap.title}</h3>
                 <p className="cap-row__copy">{cap.copy}</p>
+
                 <span className="cap-row__arrow" aria-hidden="true">
                   ↗
                 </span>
@@ -326,27 +375,34 @@ export default async function HomePage() {
 
           <div className="philosophy">
             <p className="mono eyebrow" data-reveal>
-              Philosophy
+              What matters
             </p>
+
             <blockquote className="philosophy__quote" data-reveal>
-              Design is not decoration. It is the shortest distance between a
-              brand and how it is <em>remembered.</em>
+              Good design gets people's attention. Good development makes sure
+              the site works when they use it.
             </blockquote>
           </div>
         </div>
       </section>
 
-      <section className="s-ink section" id="engagements" aria-labelledby="engagements-title">
+      <section
+        className="s-ink section"
+        id="engagements"
+        aria-labelledby="engagements-title"
+      >
         <div className="container">
           <div className="process__head">
             <div data-reveal>
               <p className="mono eyebrow" style={{ marginBottom: 26 }}>
-                05 — Ways to work
+                05 — Project types
               </p>
+
               <h2 className="h2" id="engagements-title">
-                Three ways <em className="italic">in.</em>
+                What we can <em className="italic">build.</em>
               </h2>
             </div>
+
             <p className="small" style={{ maxWidth: 340 }} data-reveal>
               {site.engagementsIntro}
             </p>
@@ -363,29 +419,39 @@ export default async function HomePage() {
                 <span className="engagement__index mono">
                   {String(i + 1).padStart(2, "0")}
                 </span>
+
                 <h3>{item.title}</h3>
                 <p>{item.copy}</p>
-                <span className="engagement__meta mono">{item.detail}</span>
+
+                <span className="engagement__meta mono">
+                  {item.detail}
+                </span>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="s-milk section" id="process" aria-labelledby="process-title">
+      <section
+        className="s-milk section"
+        id="process"
+        aria-labelledby="process-title"
+      >
         <div className="container">
           <div className="process__head">
             <div data-reveal>
               <p className="mono eyebrow" style={{ marginBottom: 26 }}>
-                06 — Process
+                06 — How we work
               </p>
+
               <h2 className="h2" id="process-title">
-                Clarity, then <em className="italic">craft.</em>
+                A clear plan. A proper <em className="italic">finish.</em>
               </h2>
             </div>
+
             <p className="small" style={{ maxWidth: 320 }} data-reveal>
-              Four stages, each with a defined outcome. You always know what is
-              being decided, what is next and what is expected of you.
+              You'll know what happens at each stage, what we need from you
+              and when you can expect to see progress.
             </p>
           </div>
 
@@ -406,15 +472,21 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="s-ink section" id="faq" aria-labelledby="faq-title">
+      <section
+        className="s-ink section"
+        id="faq"
+        aria-labelledby="faq-title"
+      >
         <div className="container faq">
           <div className="faq__head">
             <p className="mono eyebrow" data-reveal>
               07 — Questions
             </p>
+
             <h2 className="h2" id="faq-title" data-reveal>
-              Asked <em className="italic">before.</em>
+              Before we <em className="italic">start.</em>
             </h2>
+
             <p className="small faq__intro" data-reveal>
               {site.faqsIntro}
             </p>
@@ -427,6 +499,7 @@ export default async function HomePage() {
                   <span>{item.q}</span>
                   <span className="faq__sign" aria-hidden="true" />
                 </summary>
+
                 <p>{item.a}</p>
               </details>
             ))}
@@ -442,8 +515,9 @@ export default async function HomePage() {
         <div className="container cta__inner">
           <div>
             <p className="mono eyebrow" style={{ marginBottom: 34 }} data-reveal>
-              08 — Start a project
+              08 — Contact
             </p>
+
             <h2 className="cta__title" id="cta-title" data-reveal>
               <EmphasisedHeading text={site.ctaTitle} />
             </h2>
@@ -457,7 +531,13 @@ export default async function HomePage() {
 
           <div className="cta__meta">
             <a href={`mailto:${site.email}`}>{site.email}</a>
-            {site.phone ? <a href={`tel:${site.phone.replace(/\s+/g, "")}`}>{site.phone}</a> : null}
+
+            {site.phone ? (
+              <a href={`tel:${site.phone.replace(/\s+/g, "")}`}>
+                {site.phone}
+              </a>
+            ) : null}
+
             <span className="mono">{site.location}</span>
           </div>
         </div>

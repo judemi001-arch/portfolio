@@ -1,82 +1,83 @@
+
 export const principles = [
   {
-    title: "Intent",
-    copy: "Every screen begins with a question. What is this for, who is it for, and what should it make them do?",
+    title: "Purpose",
+    copy: "Before we design anything, we establish what it needs to achieve, who it needs to reach and what a successful result looks like.",
   },
   {
-    title: "Restraint",
-    copy: "We remove until only what matters remains. Confidence is quiet; clutter is usually a decision not yet made.",
+    title: "Simplicity",
+    copy: "We keep interfaces focused and easy to use. Every element should have a reason to be there.",
   },
   {
-    title: "Craft",
-    copy: "Spacing, type, timing, copy, edge cases. The quality of a studio lives in the details no one is asked to notice.",
+    title: "Attention",
+    copy: "Typography, spacing, transitions and the smallest interactions all matter. We take the time to get them right.",
   },
   {
-    title: "Substance",
-    copy: "Beautiful work that loads slowly is not beautiful. Performance, accessibility and reliability are design decisions.",
+    title: "Performance",
+    copy: "A good-looking website is only useful if it works well. We build with speed, accessibility and reliability in mind.",
   },
 ];
 
 export const engagements = [
   {
-    title: "Website",
-    copy: "A complete marketing site — positioning, design, copy direction and build. For studios, consultancies and small teams who need one place to send everyone.",
-    detail: "Usually 4–8 weeks",
+    title: "Website design & development",
+    copy: "A complete website for your business, from the first layout to the finished build. Ideal for companies that need a professional online presence and a clear way to reach customers.",
+    detail: "Typically 4–8 weeks",
   },
   {
-    title: "Product interface",
-    copy: "A digital product, dashboard or internal tool designed and engineered together. Clear flows, sensible states and room to grow without a rebuild.",
-    detail: "Usually 6–12 weeks",
+    title: "Digital products",
+    copy: "Web applications, dashboards and business tools designed around the people who use them. We plan the user experience and build the product, with room for future improvements.",
+    detail: "Typically 6–12 weeks",
   },
   {
-    title: "Brand system",
-    copy: "The identity behind the screens: marks, type, colour, photography direction and the rules that keep it consistent as the business grows.",
-    detail: "Usually 3–6 weeks",
+    title: "Brand identity",
+    copy: "A visual identity that gives your business a recognisable look. This can include logo design, typography, colours and practical guidelines for using them consistently.",
+    detail: "Typically 3–6 weeks",
   },
 ];
 
 export const faqs = [
   {
-    q: "How does a project start?",
-    a: "You send a short note about what you are building and what it needs to do. We reply personally, usually within two working days, with a few questions and a suggested next step — a call or a written proposal.",
+    q: "How do I start a project?",
+    a: "Send us a message explaining your business, what you want to build and what you hope to achieve. We'll review the details and get back to you, usually within two working days, to discuss the next step.",
   },
   {
-    q: "What do you need from me?",
-    a: "A clear sense of the business and one person who can make decisions. We handle the design and build; you bring the context, the content and honest feedback at each stage.",
+    q: "What will you need from me?",
+    a: "We'll need to understand your business, your customers and the goals for the project. You'll also need to provide relevant content, feedback and access to any existing materials. We'll guide you through everything as the work progresses.",
   },
   {
-    q: "Will I be able to update the site myself?",
-    a: "Yes. You have substantial control over the words, the images and the order they appear in, and you keep that control after launch. Nothing has to come back through us for a routine change.",
+    q: "Can I update my website after launch?",
+    a: "That depends on the project and the editing tools included in its scope. We'll explain what you can manage yourself before work begins and show you how to make those changes before handover.",
   },
   {
-    q: "What does it cost?",
-    a: "Every project is priced from its scope, not a menu. After a short conversation you receive a fixed fee, a written scope and a schedule — no hourly surprises.",
+    q: "How much does a project cost?",
+    a: "The price depends on what you need, how much work is involved and the features required. Once we've discussed the project, we'll provide a clear proposal with the agreed scope, price and estimated timeline.",
   },
   {
-    q: "What happens after launch?",
-    a: "You get documentation, the keys and a clean handover. If you want ongoing improvements, we offer a light monthly arrangement; if not, the site is yours to run.",
+    q: "Do you offer support after launch?",
+    a: "Yes. We can help with maintenance, updates and further development if you need ongoing support. You'll also receive the agreed project files and handover information when the work is complete.",
   },
 ];
 
 export const processSteps = [
   {
     index: "01",
-    title: "Discover",
-    copy: "We interrogate the business before the brief. Objectives, audience, constraints and the problem underneath the request.",
+    title: "Understand",
+    copy: "We discuss your business, your audience and what the project needs to accomplish. This gives us a clear starting point.",
   },
   {
     index: "02",
-    title: "Define",
-    copy: "Scope, structure and direction are agreed in writing. Ambiguity is expensive later; clarity is a design material.",
+    title: "Plan",
+    copy: "We agree on the pages, features, visual direction, scope and timeline before development begins.",
   },
   {
     index: "03",
     title: "Design",
-    copy: "Concept, system, then interface. We design in the real medium — responsive, themed, populated with real content.",
+    copy: "We develop the visual direction and turn it into working page layouts and interfaces. You'll review the work and provide feedback along the way.",
   },
   {
     index: "04",
-    title: "Engineer",
-    copy: "Built to production standards, tested across devices, measured, refined and handed over with documentation.",
+    title: "Build & launch",
+    copy: "We develop the approved designs, test the finished product and prepare it for launch. You'll receive the agreed files, access and handover guidance.",
   },
 ];

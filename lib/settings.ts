@@ -1,14 +1,15 @@
+
 import { unstable_noStore } from "next/cache";
 import { readFileSync, statSync } from "node:fs";
-import { readDoc, writeDoc } from "@/lib/json-doc";
 import { join } from "node:path";
-import { engagements as defaultEngagements, faqs as defaultFaqs } from "@/lib/site";
+import { readDoc, writeDoc } from "@/lib/json-doc";
 
 export type NavItem = { label: string; href: string };
 export type Social = { label: string; href: string };
 export type Capability = { title: string; copy: string };
 export type Engagement = { title: string; copy: string; detail: string };
 export type Faq = { q: string; a: string };
+
 export type Project = {
   title: string;
   slug: string;
@@ -26,6 +27,7 @@ export function projectSlug(title: string, fallback: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
+
   return slug || fallback;
 }
 
@@ -64,7 +66,7 @@ export type Settings = {
   ctaNote: string;
 
   projects: Project[];
- maintenance: boolean;
+  maintenance: boolean;
   nav: NavItem[];
   socials: Social[];
 };
@@ -73,72 +75,113 @@ const FILE = join(process.cwd(), "data", "site.json");
 
 const defaultCapabilities: Capability[] = [
   {
-    title: "Brand systems",
-    copy: "Identity, art direction and typography built as a coherent system — not a logo and a colour swatch.",
+    title: "Business websites",
+    copy: "Websites that explain what your business offers, answer customers' questions and make it easy to get in touch. We handle the page structure, visual design and development.",
   },
   {
-    title: "Web experiences",
-    copy: "Editorial websites designed and engineered in equal measure, from first sketch to production build.",
+    title: "Web applications",
+    copy: "Custom software that runs in the browser, from customer-facing platforms to internal business tools. We build the screens, features and workflows around the actual requirements.",
   },
   {
-    title: "Product interfaces",
-    copy: "Clear, considered interfaces for products that people return to — flows, states and design systems that hold up.",
+    title: "Online stores",
+    copy: "E-commerce websites with product listings, categories, shopping carts and checkout flows. We focus on making it straightforward for customers to find and buy what they need.",
   },
   {
-    title: "E-commerce",
-    copy: "Storefronts that treat the buying experience as part of the brand, engineered for speed and conversion.",
+    title: "Brand identity",
+    copy: "Logo design, typography, colour selection and visual guidelines. The result is a consistent identity that can be used across your website, documents and other business materials.",
   },
   {
-    title: "Motion & interaction",
-    copy: "Purposeful movement, restrained transitions and detail that rewards attention without demanding it.",
+    title: "Portals & dashboards",
+    copy: "Secure areas where customers, staff or administrators can sign in, view information and complete tasks. Features are planned around the people who will use them.",
   },
   {
-    title: "Platforms & portals",
-    copy: "Content-managed platforms, client portals and dashboards built on a foundation that can grow.",
+    title: "Animation & interaction",
+    copy: "Page transitions, scrolling effects and interactive elements that respond to visitors. Every effect should support the experience without slowing the site down or getting in the way.",
+  },
+];
+
+const defaultEngagements: Engagement[] = [
+  {
+    title: "Website design & development",
+    copy: "A complete website for your business, including page planning, visual design, responsive development and launch. Suitable for businesses that need to explain their services, show their work and receive enquiries online.",
+    detail: "Typical timeline: 4–8 weeks",
+  },
+  {
+    title: "Custom web applications",
+    copy: "A web-based product built around your business requirements. This can include user accounts, dashboards, forms, payments, administrative tools and other features your users need.",
+    detail: "Typical timeline: 6–12 weeks",
+  },
+  {
+    title: "Brand identity design",
+    copy: "A complete visual identity for a new or existing business. Depending on the brief, this can include a logo, typography, colour palette and guidelines for using the identity.",
+    detail: "Typical timeline: 3–6 weeks",
+  },
+];
+
+const defaultFaqs: Faq[] = [
+  {
+    q: "How do I start a project?",
+    a: "Use the enquiry form to tell us about your business, what you want built and what you need it to achieve. We'll review your message and usually respond within two working days. If the project is a good fit, we'll discuss the requirements and prepare a proposal.",
+  },
+  {
+    q: "What information do you need before starting?",
+    a: "We'll need to understand your business, who the project is for and what it needs to do. Any existing logo, text, images or examples you can share will also help. You don't need to have everything prepared before contacting us.",
+  },
+  {
+    q: "Will I be able to manage the website myself?",
+    a: "Where content management is included in the agreed scope, you'll be able to update the relevant text, images or other content yourself. We'll explain exactly what you can manage and demonstrate how to use it before handover.",
+  },
+  {
+    q: "How much will my project cost?",
+    a: "The cost depends on the size of the project, the features required and the amount of design and development involved. After discussing your requirements, we'll send you a proposal setting out the work, price and expected delivery period.",
+  },
+  {
+    q: "What happens when the project is finished?",
+    a: "We'll test the agreed features, prepare the project for launch and provide the handover information. If you need help after launch, we can discuss maintenance, technical support or additional development separately.",
   },
 ];
 
 const defaultProjects: Project[] = [
   {
-    title: "Atlas",
+    title: "Business Platform",
     slug: "atlas",
     body: "",
-    discipline: "Brand system · Platform",
+    discipline: "Brand identity · Web platform",
     summary:
-      "A complete identity system — wordmark, type scale, tokens and components — proving one language can hold a brand across web and product.",
+      "A business platform concept combining a visual identity with a website and product interface. The project explores how the same branding can be applied consistently across different parts of a product.",
     image: "",
     video: "",
     mockup: false,
   },
   {
-    title: "Kiln",
+    title: "Online Store",
     slug: "kiln",
     body: "",
-    discipline: "E-commerce · Art direction",
+    discipline: "E-commerce · Website development",
     summary:
-      "A storefront where product storytelling sets the buying pace: photography, editorial spacing and a checkout that stays out of the way.",
+      "An online shop concept with product categories, product pages and a shopping experience designed to help customers browse a catalogue and complete an order.",
     image: "",
     video: "",
     mockup: false,
   },
   {
-    title: "Morrow",
+    title: "Management Dashboard",
     slug: "morrow",
     body: "",
-    discipline: "Product design · Design system",
+    discipline: "Web application · Interface design",
     summary:
-      "A dense product interface made legible — hierarchy, empty states, form behaviour and accessibility treated as part of the visual design.",
+      "A dashboard concept for presenting business information in one place. The interface focuses on readable data, clear navigation and controls for common tasks.",
     image: "",
     video: "",
     mockup: false,
   },
   {
-    title: "Vessel",
+    title: "Editorial Website",
     slug: "vessel",
     body: "",
-    discipline: "Web experience · Motion",
+    discipline: "Website design · Editorial layout",
     summary:
-      "An editorial site built on typographic scale, deliberate pacing and motion that confirms a decision rather than performs for attention.",
+      "An editorial website concept built around articles and visual content, using strong typography, structured page layouts and responsive image presentation.",
     image: "",
     video: "",
     mockup: false,
@@ -146,58 +189,68 @@ const defaultProjects: Project[] = [
 ];
 
 export const DEFAULT_SETTINGS: Settings = {
-  name: "Khalifa!!",
-  tagline: "Digital experiences. Engineered with intention.",
+  name: "khalifa!",
+  tagline: "Independent web design & development studio",
   description:
-    "Khalifa!! is an independent digital studio designing and engineering premium websites, product interfaces and brand systems.",
+    "khalifa! is an independent studio designing and developing business websites, online stores and web applications.",
   email: "hello@khalifa.studio",
   phone: "",
-  whatsapp: "",
+  whatsapp: "2348038273488",
   location: "Independent · Working worldwide",
 
-  eyebrow: "Khalifa!! — Independent digital studio",
-  heroTitle: "Digital experiences,\nengineered with\nintention.",
+  eyebrow: "khalifa! · Independent digital studio",
+  heroTitle: "Websites and software,\nbuilt to do their job.",
   heroLede:
-    "We design and build premium websites, product interfaces and digital identities for brands that take their presence seriously.",
+    "We design and develop business websites, online stores and web applications. From the first design to the working product, the work is handled by one studio.",
   heroImage: "",
   heroVideo: "",
 
-  workTitle: "Work that earns\nits place.",
-  workNote: "Self-initiated projects across brand, product and web.",
+  workTitle: "A look at the\nwork we've done.",
+  workNote: "A selection of website, identity and application concepts.",
 
-  studioTitle: "A small studio with an outsized standard.",
+  studioTitle: "A small studio, involved in every detail.",
   studioBody:
-    "Khalifa!! is an independent digital studio designing and engineering websites and digital products. We work where editorial design meets precise front-end engineering — building experiences that feel considered, move beautifully and perform properly.\n\nWe take on a focused number of projects, working directly with the people who own the outcome. No layers of account management, no work that exists only in a presentation deck. Just a tight team, a clear process and a high standard applied from the first sketch to the final build.",
+    "khalifa! is an independent digital studio focused on website design, software development and digital products. We take projects from the initial idea through design, development and launch, keeping the process under one roof.\n\nYou work directly with the people doing the work. We discuss the requirements, explain the decisions and keep you involved as the project develops. No unnecessary layers between you and the work, and no features added just to make a project look more complicated.",
   studioImage: "",
   studioImages: [],
 
   capabilitiesIntro:
-    "Six disciplines, one continuous process — from positioning and identity through to interface design and production engineering.",
+    "We handle both the design and the development. That means you can bring us a business website, an online store or a more complex application without having to coordinate separate teams.",
   capabilities: defaultCapabilities,
 
   engagementsIntro:
-    "Most work starts as one of these. If your project sits between them, say so — the shape is decided with you, not for you.",
+    "You can commission a complete website, a custom application or an identity for your business. If you need more than one, we can plan the work as a single project.",
   engagements: defaultEngagements,
-  faqsIntro: "The questions that come up most often, answered plainly.",
+
+  faqsIntro:
+    "Straight answers to common questions about projects, pricing and delivery.",
   faqs: defaultFaqs,
 
-  ctaTitle: "Let's make something deliberate.",
+  ctaTitle: "Let's discuss your project.",
   ctaNote:
-    "Tell us what you are building, who it is for and when it needs to exist. We reply to every serious enquiry personally, usually within two working days.",
+    "Tell us what your business does, what you want to build and what the finished result needs to achieve. We'll review your enquiry and get back to you personally.",
 
   projects: defaultProjects,
- maintenance: false,
+  maintenance: false,
+
   nav: [
-    { label: "Studio", href: "#studio" },
     { label: "Work", href: "#work" },
-    { label: "Capabilities", href: "#capabilities" },
+    { label: "Studio", href: "#studio" },
+    { label: "Services", href: "#capabilities" },
     { label: "Process", href: "#process" },
   ],
-  socials: [],
+
+  socials: [
+    {
+      label: "whatsapp",
+      href: "https://wa.me/2348038273488",
+    },
+  ],
 };
 
 function clean(value: unknown, fallback: string, max = 600): string {
   if (typeof value !== "string") return fallback;
+
   const trimmed = value.trim().slice(0, max);
   return trimmed || fallback;
 }
@@ -208,23 +261,27 @@ function optional(value: unknown, max = 600): string {
 
 const STUDIO_SLOTS = 8;
 
-// Slots are fixed-length so an image stays in the slot it was uploaded to.
 function normaliseImages(raw: unknown, legacy?: unknown): string[] {
   const list = Array.isArray(raw) ? raw : [];
+
   const slots = Array.from({ length: STUDIO_SLOTS }, (_, i) => {
     const item = list[i];
     return typeof item === "string" ? item.trim().slice(0, 300) : "";
   });
+
   const legacyPath = typeof legacy === "string" ? legacy.trim() : "";
+
   if (legacyPath && !slots.includes(legacyPath)) {
     const free = slots.indexOf("");
     if (free >= 0) slots[free] = legacyPath;
   }
+
   return slots;
 }
 
 function normaliseNav(raw: unknown): NavItem[] {
   if (!Array.isArray(raw)) return DEFAULT_SETTINGS.nav;
+
   const items = raw
     .filter(
       (item): item is NavItem =>
@@ -239,11 +296,13 @@ function normaliseNav(raw: unknown): NavItem[] {
       label: item.label.trim().slice(0, 40),
       href: item.href.trim().slice(0, 160),
     }));
+
   return items.length > 0 ? items : DEFAULT_SETTINGS.nav;
 }
 
 function normaliseSocials(raw: unknown): Social[] {
   if (!Array.isArray(raw)) return [];
+
   return raw
     .filter(
       (item): item is Social =>
@@ -261,30 +320,45 @@ function normaliseSocials(raw: unknown): Social[] {
 }
 
 function normaliseCapabilities(raw: unknown): Capability[] {
-  if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_SETTINGS.capabilities;
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return DEFAULT_SETTINGS.capabilities;
+  }
+
   const items = raw
     .filter(
       (item): item is Capability =>
-        !!item && typeof item.title === "string" && typeof item.copy === "string",
+        !!item &&
+        typeof item.title === "string" &&
+        typeof item.copy === "string",
     )
     .slice(0, 6)
     .map((item) => ({
-      title: clean(item.title, "Capability", 60),
+      title: clean(item.title, "Service", 60),
       copy: clean(item.copy, "", 400),
     }));
+
   return items.length > 0 ? items : DEFAULT_SETTINGS.capabilities;
 }
 
 function normaliseProjects(raw: unknown): Project[] {
-  if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_SETTINGS.projects;
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return DEFAULT_SETTINGS.projects;
+  }
+
   return raw
-    .filter((item): item is Project => !!item && typeof item.title === "string")
+    .filter(
+      (item): item is Project =>
+        !!item && typeof item.title === "string",
+    )
     .slice(0, 4)
     .map((item, index) => {
       const title = clean(item.title, "Untitled", 80);
+
       return {
         title,
-        slug: optional(item.slug, 60) || projectSlug(title, `project-${index + 1}`),
+        slug:
+          optional(item.slug, 60) ||
+          projectSlug(title, `project-${index + 1}`),
         discipline: clean(item.discipline, "", 120),
         summary: clean(item.summary, "", 400),
         body: clean(item.body, "", 4000),
@@ -296,38 +370,51 @@ function normaliseProjects(raw: unknown): Project[] {
 }
 
 function normaliseEngagements(raw: unknown): Engagement[] {
-  if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_SETTINGS.engagements;
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return DEFAULT_SETTINGS.engagements;
+  }
+
   const items = raw
     .filter(
       (item): item is Engagement =>
-        !!item && typeof item.title === "string" && typeof item.copy === "string",
+        !!item &&
+        typeof item.title === "string" &&
+        typeof item.copy === "string",
     )
     .slice(0, 4)
     .map((item) => ({
-      title: clean(item.title, "Engagement", 80),
+      title: clean(item.title, "Project", 80),
       copy: clean(item.copy, "", 600),
       detail: optional(item.detail, 80),
     }));
+
   return items.length > 0 ? items : DEFAULT_SETTINGS.engagements;
 }
 
 function normaliseFaqs(raw: unknown): Faq[] {
-  if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_SETTINGS.faqs;
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return DEFAULT_SETTINGS.faqs;
+  }
+
   const items = raw
     .filter(
       (item): item is Faq =>
-        !!item && typeof item.q === "string" && typeof item.a === "string",
+        !!item &&
+        typeof item.q === "string" &&
+        typeof item.a === "string",
     )
     .slice(0, 8)
     .map((item) => ({
       q: clean(item.q, "Question", 200),
       a: clean(item.a, "", 1200),
     }));
+
   return items.length > 0 ? items : DEFAULT_SETTINGS.faqs;
 }
 
 function normalise(raw: unknown): Settings {
   const data = (raw ?? {}) as Partial<Settings>;
+
   return {
     name: clean(data.name, DEFAULT_SETTINGS.name, 80),
     tagline: clean(data.tagline, DEFAULT_SETTINGS.tagline, 160),
@@ -364,6 +451,7 @@ function normalise(raw: unknown): Settings {
       400,
     ),
     engagements: normaliseEngagements(data.engagements),
+
     faqsIntro: clean(data.faqsIntro, DEFAULT_SETTINGS.faqsIntro, 300),
     faqs: normaliseFaqs(data.faqs),
 
@@ -371,7 +459,8 @@ function normalise(raw: unknown): Settings {
     ctaNote: clean(data.ctaNote, DEFAULT_SETTINGS.ctaNote, 400),
 
     projects: normaliseProjects(data.projects),
- maintenance: data.maintenance === true,
+    maintenance: data.maintenance === true,
+
     nav: normaliseNav(data.nav),
     socials: normaliseSocials(data.socials),
   };
@@ -387,32 +476,32 @@ function local(): Settings {
   }
 }
 
-/** Sync read for components already inside a rendered tree. */
 export function getSettings(): Settings {
   return cache ?? local();
 }
 
-/** Pull the latest settings (Vercel Blob in production) into the cache. */
 export async function refreshSettings(): Promise<Settings> {
-  // Admin edits must appear on the public site immediately, so every route
-  // that renders settings re-renders per request instead of serving a
-  // build-time snapshot.
   unstable_noStore();
+
   const data = await readDoc<unknown>("site.json", () => null);
   cache = data ? normalise(data) : local();
+
   return cache;
 }
 
 export function saveSettings(input: Partial<Settings>): Settings {
   const next = normalise({ ...getSettings(), ...input });
   cache = next;
+
   return next;
 }
 
-/** Save and persist to Vercel Blob (plus a best-effort local mirror). */
-export async function saveSettingsSynced(input: Partial<Settings>): Promise<Settings> {
+export async function saveSettingsSynced(
+  input: Partial<Settings>,
+): Promise<Settings> {
   const next = saveSettings(input);
   await writeDoc("site.json", next);
+
   return next;
 }
 
