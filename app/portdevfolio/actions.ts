@@ -252,7 +252,7 @@ export async function saveSite(_prev: FormState, formData: FormData): Promise<Fo
     return { error: "Enter a valid business email address." };
   }
 
-  saveSettingsSynced(collect(formData));
+  await saveSettingsSynced(collect(formData));
   revalidatePath("/", "layout");
   const page = field(formData, "page", 20);
   const dest = SECTIONS.includes(page as (typeof SECTIONS)[number])
