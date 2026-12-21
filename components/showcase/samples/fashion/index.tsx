@@ -31,6 +31,7 @@ function useOverlay(open: boolean, panelRef: React.RefObject<HTMLElement | null>
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const restore = restoreRef?.current;
     const first = panelRef.current?.querySelector<HTMLElement>("[data-autofocus]") ?? panelRef.current;
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -54,7 +55,7 @@ function useOverlay(open: boolean, panelRef: React.RefObject<HTMLElement | null>
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
-      restoreRef?.current?.focus();
+      restore?.focus();
     };
   }, [open, onClose, panelRef, restoreRef]);
 }

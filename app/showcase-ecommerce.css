@@ -44,7 +44,7 @@
 .chp p { margin: 0; }
 .chp ul, .chp ol { margin: 0; padding: 0; list-style: none; }
 .chp button { font: inherit; color: inherit; cursor: pointer; }
-.chp a { color: inherit; }
+.chp a:not(.chp-btn) { color: inherit; }
 
 /* ---------- Top bar + header ---------- */
 

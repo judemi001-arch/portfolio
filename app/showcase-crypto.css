@@ -18,7 +18,7 @@
 
 .mc h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; letter-spacing: -0.02em; }
 .mc h3 { font-weight: 700; }
-.mc a { color: var(--mc-cyan); }
+.mc a:not(.mc-btn) { color: var(--mc-cyan); }
 
 /* ---------- chrome ---------- */
 .mc-btn {

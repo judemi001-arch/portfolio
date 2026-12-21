@@ -59,8 +59,10 @@
 }
 
 .anr a {
-  color: inherit;
   text-decoration: none;
+}
+.anr a:not(.anr-btn) {
+  color: inherit;
 }
 
 .anr h1,

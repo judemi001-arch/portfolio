@@ -349,7 +349,7 @@
   margin-top: 8px;
 }
 .mk-card__price { font-weight: 800; font-size: 0.95rem; }
-.mk-card__foot s { font-size: 0.7rem; color: var(--mk-soft); margin-left: 6px; }
+.mk-card__foot s { font-size: 0.7rem; color: var(--mk-soft); }
 .mk-add {
   background: #eef5ee;
   border: 1px solid #d5e4d6;
@@ -957,9 +957,19 @@
   flex-wrap: wrap;
 }
 
+/* Price and struck-through old price are separate flex items so the old
+   price wraps instead of sliding under the Add pill when the card is tight. */
 .mk-card__foot > div {
   min-width: 0;
   flex: 1 1 90px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+
+.mk-card__foot > div > * {
+  min-width: 0;
 }
 
 .mk-add {

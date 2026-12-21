@@ -23,7 +23,9 @@
   box-sizing: border-box;
 }
 
-.fp a { color: inherit; }
+/* Links inherit; buttons keep their own colours (a solid navy button must
+   not inherit the navy text of its parent). */
+.fp a:not(.fp-btn) { color: inherit; }
 .fp :is(a, button, input, select):focus-visible {
   outline: 2px solid var(--fp-gold);
   outline-offset: 2px;
