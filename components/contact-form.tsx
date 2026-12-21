@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useActionState } from "react";
+import { useState, useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { submitEnquiry, type EnquiryState } from "@/app/(site)/actions";
@@ -42,9 +42,17 @@ function Send() {
   );
 }
 
-export function ContactForm() {
+export function ContactForm({
+  replyTime = "two working days",
+}: {
+  replyTime?: string;
+}) {
   const params = useSearchParams();
   const [state, action] = useActionState(submitEnquiry, initial);
+  // "Send another message" dismisses the current confirmation; the next
+  // submission produces a fresh state object and the confirmation returns.
+  const [dismissed, setDismissed] = useState<EnquiryState | null>(null);
+  const showSuccess = Boolean(state.sent) && state !== dismissed;
 
   const carried = carriedPreferences(params);
   const source = params.get("source") ?? "";
@@ -57,14 +65,24 @@ export function ContactForm() {
       }\n\n${carried.join("\n")}\n\nAbout my project: `
     : undefined;
 
-  if (state.sent) {
+  if (showSuccess) {
     return (
       <div className="enquiry__done" role="status">
         <p className="mono eyebrow">Message received</p>
         <h3>Thanks for getting in touch.</h3>
         <p>
-          We'll review your message and reply to your email, usually within
-          two working days.
+          We’ve got it — we’ll review your message and reply to your email,
+          usually within {replyTime}.
+        </p>
+        <p className="enquiry__note">
+          Need to add something?{" "}
+          <button
+            type="button"
+            className="enquiry__again"
+            onClick={() => setDismissed(state)}
+          >
+            Send another message
+          </button>
         </p>
       </div>
     );
@@ -99,7 +117,7 @@ export function ContactForm() {
         <label className="enquiry__field">
           <span>When would you like to start?</span>
           <select name="timeline" defaultValue="">
-            <option value="">I'm flexible</option>
+            <option value="">I’m flexible</option>
             <option value="As soon as possible">As soon as possible</option>
             <option value="Within a month">Within a month</option>
             <option value="One to three months">Within 1–3 months</option>
@@ -142,14 +160,15 @@ export function ContactForm() {
 
       {state.error ? (
         <p className="enquiry__error" role="alert">
-          {state.error}
+          {state.error} If it keeps failing, email us directly at{" "}
+          <a href="mailto:hello@damshi.ng">hello@damshi.ng</a>.
         </p>
       ) : null}
 
       <div className="enquiry__foot">
         <Send />
         <p className="enquiry__note">
-          We'll only use your details to respond to your message.
+          We’ll only use your details to respond to your message.
         </p>
       </div>
     </form>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 export function ThemeToggle({
   showLabel = false,
   textOnly = false,
@@ -7,6 +9,17 @@ export function ThemeToggle({
   showLabel?: boolean;
   textOnly?: boolean;
 }) {
+  const [theme, setTheme] = useState<string>("");
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setTheme(root.dataset.theme ?? "light");
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+
   function toggle() {
     const root = document.documentElement;
     const next = root.dataset.theme === "dark" ? "light" : "dark";
@@ -16,13 +29,16 @@ export function ThemeToggle({
     } catch {}
   }
 
+  const dark = theme === "dark";
+
   return (
     <button
       type="button"
       className="icon-btn theme-toggle"
       onClick={toggle}
-      aria-label="Switch colour theme"
-      title="Switch colour theme"
+      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-pressed={dark}
+      title={dark ? "Switch to light theme" : "Switch to dark theme"}
       data-labeled={showLabel || textOnly || undefined}
       data-text={textOnly || undefined}
     >

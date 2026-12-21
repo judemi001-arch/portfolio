@@ -89,6 +89,12 @@ export default async function HomePage() {
   const projects: Project[] = site.projects;
   const words = await publishedTestimonials();
 
+  // Section numbers follow what actually renders: the Words block is
+  // conditional, so hard-coded numbers would skip ahead without it.
+  let sectionNo = 0;
+  const eyebrow = (label: string) =>
+    `${String(++sectionNo).padStart(2, "0")} — ${label}`;
+
   return (
     <div id="top">
       <JsonLd
@@ -194,7 +200,7 @@ export default async function HomePage() {
         <div className="container studio__grid">
           <div className="studio__sticky">
             <p className="mono eyebrow" data-reveal>
-              01 — About
+              {eyebrow("About")}
             </p>
           </div>
 
@@ -272,7 +278,7 @@ export default async function HomePage() {
           <div className="work__head">
             <div data-reveal>
               <p className="mono eyebrow" style={{ marginBottom: 26 }}>
-                02 — Selected work
+                {eyebrow("Selected work")}
               </p>
 
               <h2 className="h2" id="work-title">
@@ -300,7 +306,7 @@ export default async function HomePage() {
           <div className="container">
             <div className="words__head">
               <p className="mono eyebrow" data-reveal>
-                03 — From our clients
+                {eyebrow("From our clients")}
               </p>
 
               <h2 className="h2" id="words-title" data-reveal>
@@ -337,7 +343,7 @@ export default async function HomePage() {
         <div className="container">
           <div className="cap__head">
             <p className="mono eyebrow" data-reveal>
-              04 — What we do
+              {eyebrow("What we do")}
             </p>
 
             <div>
@@ -395,7 +401,7 @@ export default async function HomePage() {
           <div className="process__head">
             <div data-reveal>
               <p className="mono eyebrow" style={{ marginBottom: 26 }}>
-                05 — Ways we can help
+                {eyebrow("Ways we can help")}
               </p>
 
               <h2 className="h2" id="engagements-title">
@@ -441,7 +447,7 @@ export default async function HomePage() {
           <div className="process__head">
             <div data-reveal>
               <p className="mono eyebrow" style={{ marginBottom: 26 }}>
-                06 — The process
+                {eyebrow("The process")}
               </p>
 
               <h2 className="h2" id="process-title">
@@ -450,8 +456,8 @@ export default async function HomePage() {
             </div>
 
             <p className="small" style={{ maxWidth: 320 }} data-reveal>
-              We keep you involved throughout the project. You'll know what
-              we're working on, when we need your input and what comes next.
+              We keep you involved throughout the project. You’ll know what
+              we’re working on, when we need your input and what comes next.
             </p>
           </div>
 
@@ -480,7 +486,7 @@ export default async function HomePage() {
         <div className="container faq">
           <div className="faq__head">
             <p className="mono eyebrow" data-reveal>
-              07 — Common questions
+              {eyebrow("Common questions")}
             </p>
 
             <h2 className="h2" id="faq-title" data-reveal>
@@ -515,7 +521,7 @@ export default async function HomePage() {
         <div className="container cta__inner">
           <div>
             <p className="mono eyebrow" style={{ marginBottom: 34 }} data-reveal>
-              08 — Get in touch
+              {eyebrow("Get in touch")}
             </p>
 
             <h2 className="cta__title" id="cta-title" data-reveal>
@@ -527,7 +533,7 @@ export default async function HomePage() {
             {site.ctaNote}
           </p>
 
-          <ContactForm />
+          <ContactForm replyTime={site.replyTime} />
 
           <div className="cta__meta">
             <a href={`mailto:${site.email}`}>{site.email}</a>

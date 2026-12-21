@@ -9,6 +9,12 @@
    --------------------------------------------------------------- */
 
 :root {
+  /* Self-hosted families — loaded in app/layout.tsx via fontsource. */
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-serif-soft: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
   --milk: #f5f2ea;
   --milk-deep: #ebe5d6;
   --charcoal: #292929;
@@ -433,6 +439,18 @@ blockquote {
   transform: translate(2px, -2px);
 }
 
+/* Words sits in the menu until there is room for it in the desktop nav
+   (the mobile menu always lists it). */
+.nav__words {
+  display: none;
+}
+
+@media (min-width: 1080px) {
+  .nav__words {
+    display: inline;
+  }
+}
+
 .icon-btn {
   width: 40px;
   height: 40px;
@@ -565,11 +583,6 @@ blockquote {
 }
 
 [data-theme="dark"] .site-header[data-tone="light"][data-scrolled="true"] {
-  background: rgba(28, 28, 27, 0.92);
-  border-bottom-color: rgba(var(--ink), 0.12);
-}
-
-[data-theme="dark"] .site-header[data-tone="light"][data-scrolled="true"] {
   background: rgba(28, 28, 27, 0.84);
   border-bottom-color: rgba(var(--ink), 0.12);
 }
@@ -669,22 +682,6 @@ blockquote {
   font-size: 10px;
   letter-spacing: 0.16em;
   color: rgba(var(--ink), 0.45);
-}
-
-.menu__foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 10px 20px;
-  border-top: 1px solid rgba(var(--ink), 0.14);
-  padding-top: 22px;
-  font-size: 0.85rem;
-  color: rgba(var(--ink), 0.6);
-}
-
-.menu__foot a {
-  color: var(--milk);
 }
 
 .menu__theme {
@@ -901,6 +898,39 @@ body[data-menu="open"] {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(var(--ink), 0.45);
+}
+
+/* Pause/play control for the decorative hero film. */
+.hero__video-toggle {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(var(--ink), 0.32);
+  border-radius: 50%;
+  background: rgba(var(--ink), 0.1);
+  color: rgba(var(--ink), 0.85);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    background 0.2s var(--ease-soft),
+    border-color 0.2s var(--ease-soft);
+}
+
+.hero__video-toggle:hover {
+  background: rgba(var(--ink), 0.18);
+  border-color: rgba(var(--ink), 0.5);
+}
+
+.hero__video-toggle:focus-visible {
+  outline: 2px solid rgba(var(--ink), 0.8);
+  outline-offset: 2px;
 }
 
 /* Direction 2: the artwork becomes the room. */
@@ -2806,6 +2836,14 @@ body[data-menu="open"] {
   flex: none;
 }
 
+/* Steps aside while the contact section or footer is on screen. */
+.whatsapp-float[data-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
 @media (max-width: 640px) {
   .whatsapp-float {
     right: 16px;
@@ -3613,6 +3651,21 @@ body[data-menu="open"] {
   padding: 11px 14px;
 }
 
+.enquiry__again {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.enquiry__again:hover {
+  color: rgba(var(--ink), 0.7);
+}
+
 .enquiry__foot {
   display: flex;
   align-items: center;
@@ -3872,6 +3925,35 @@ body[data-menu="open"] .whatsapp-float {
   margin-top: 28px;
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* Long-form copy (privacy page). */
+.prose h2 {
+  font-family: var(--font-display-active);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  margin: clamp(30px, 4vw, 44px) 0 12px;
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+.prose p {
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 66ch;
+}
+
+.prose a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  color: rgba(var(--ink), 0.7);
 }
 
 .words__link {

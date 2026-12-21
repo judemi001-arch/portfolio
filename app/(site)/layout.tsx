@@ -22,7 +22,7 @@ export default async function SiteLayout({
       </Suspense>
       <main id="main">{children}</main>
       <SiteFooter site={site} />
-      <WhatsAppButton site={site} />
+      <WhatsAppButton />
       <TrackVisit />
       <Suspense fallback={null}>
         <Motion />

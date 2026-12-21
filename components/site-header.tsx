@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Settings } from "@/lib/settings";
@@ -11,12 +11,55 @@ export function SiteHeader({ site }: { site: Settings }) {
   const [hidden, setHidden] = useState(false);
   const [tone, setTone] = useState<"dark" | "light">("dark");
   const [open, setOpen] = useState(false);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const home = pathname === "/";
   const link = (href: string) =>
     href.startsWith("#") && !home ? `/${href}` : href;
 
+  // Track paint colours cheaply: the section list and each section's
+  // background are cached, and the cache is dropped when the theme flips.
   useEffect(() => {
+    let raf = 0;
+    let cache: WeakMap<HTMLElement, string> | null = null;
+
+    const dropCache = () => {
+      cache = null;
+    };
+    const themeObserver = new MutationObserver(dropCache);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    const measure = () => {
+      raf = 0;
+      const headerHeight =
+        document.querySelector(".site-header")?.clientHeight ?? 78;
+      let next: "dark" | "light" = "dark";
+      for (const section of document.querySelectorAll<HTMLElement>(
+        "section.s-milk, section.s-ink",
+      )) {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= headerHeight && rect.bottom > headerHeight) {
+          if (!cache) cache = new WeakMap();
+          let color = cache.get(section);
+          if (!color) {
+            color = getComputedStyle(section).backgroundColor;
+            cache.set(section, color);
+          }
+          const rgb = color.match(/[\d.]+/g);
+          if (rgb) {
+            const [r, g, b] = rgb.map(Number);
+            const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+            next = lum > 0.55 ? "light" : "dark";
+          }
+          break;
+        }
+      }
+      setTone(next);
+    };
+
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
@@ -24,40 +67,24 @@ export function SiteHeader({ site }: { site: Settings }) {
       if (y < lastY - 6) setHidden(false);
       else if (y > lastY + 6 && y > 220) setHidden(true);
       lastY = y;
-      const headerHeight =
-        document.querySelector(".site-header")?.clientHeight ?? 78;
-      let next: "dark" | "light" = "dark";
-      document
-        .querySelectorAll<HTMLElement>("section.s-milk, section.s-ink")
-        .forEach((section) => {
-          const rect = section.getBoundingClientRect();
-          if (rect.top <= headerHeight && rect.bottom > headerHeight) {
-            // Read the painted colour, not the class: in the light theme the
-            // dark-keyed sections are milk too.
-            const rgb = getComputedStyle(section).backgroundColor.match(
-              /[\d.]+/g,
-            );
-            if (rgb) {
-              const [r, g, b] = rgb.map(Number);
-              const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-              next = lum > 0.55 ? "light" : "dark";
-            }
-          }
-        });
-      setTone(next);
+      // Coalesce layout reads into one frame.
+      if (!raf) raf = requestAnimationFrame(measure);
     };
-    onScroll();
+
+    measure();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      themeObserver.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
-      const inside = document
-        .querySelector(".site-header")
-        ?.contains(target);
+      const inside = document.querySelector(".site-header")?.contains(target);
       if (!inside) setHidden(false);
       const menu = document.querySelector(".menu");
       if (menu && target === menu) setOpen(false);
@@ -69,11 +96,51 @@ export function SiteHeader({ site }: { site: Settings }) {
   useEffect(() => {
     document.body.dataset.menu = open ? "open" : "closed";
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+
+    const menu = document.getElementById("mobile-menu");
+    const restoreTo = menuBtnRef.current;
+
+    // Move focus into the dialog, then keep Tab inside it until it closes.
+    // The panel starts `visibility: hidden` and fades in, so focus can be
+    // rejected on the first frame — retry once it is actually visible.
+    const focusFirst = () => {
+      const target = menu?.querySelector<HTMLElement>("a[href], button");
+      target?.focus();
+      return menu?.contains(document.activeElement) ?? false;
     };
+    let focusRetry = 0;
+    if (!focusFirst()) focusRetry = window.setTimeout(focusFirst, 220);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (e.key !== "Tab" || !menu) return;
+      const focusable = Array.from(
+        menu.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const inside = menu.contains(active);
+      if (e.shiftKey && (active === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.clearTimeout(focusRetry);
+      // Give focus back to the button that opened the menu.
+      restoreTo?.focus();
+    };
   }, [open]);
 
   return (
@@ -101,6 +168,11 @@ export function SiteHeader({ site }: { site: Settings }) {
             ))}
             <Link href="/showcase">Showcase</Link>
             <Link href="/playground">Playground</Link>
+            {/* Words is desktop-only here (≥1080px in CSS); below that the
+                nav has no room, but the menu always lists it. */}
+            <Link className="nav__words" href="/words">
+              Words
+            </Link>
           </nav>
 
           <div className="header__actions">
@@ -109,6 +181,7 @@ export function SiteHeader({ site }: { site: Settings }) {
               Start a project <span aria-hidden="true">↗</span>
             </a>
             <button
+              ref={menuBtnRef}
               type="button"
               className="menu-btn"
               aria-expanded={open}

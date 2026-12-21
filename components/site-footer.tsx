@@ -57,6 +57,9 @@ export function SiteFooter({ site }: { site: Settings }) {
                 <li>
                   <a href={`mailto:${site.email}`}>{site.email}</a>
                 </li>
+                <li>
+                  <Link href="/privacy">Privacy</Link>
+                </li>
                 {site.phone ? (
                   <li>
                     <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>

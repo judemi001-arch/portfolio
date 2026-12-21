@@ -11,11 +11,12 @@ import {
 } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
+  await refreshSettings();
+  const site = getSettings();
   return publicMetadata({
     title: "Start a project",
-    description:
-      "Tell us what you are building, what it has to do and when it needs to be live. A short reply usually comes within two working days.",
+    description: `Tell us what you are building, what it has to do and when it needs to be live. A short reply usually comes within ${site.replyTime}.`,
     path: "/start",
     keywords: keywords(
       "project enquiry",
@@ -51,16 +52,12 @@ export default async function StartPage() {
         </h1>
         <p className="words-page__lede">
           Tell us what you are building, what it has to do and when it needs to
-          be live. Every message is read; a short reply usually comes within two
-          working days.
+          be live. Every message is read; a short reply usually comes within{" "}
+          {site.replyTime}.
         </p>
 
         <Suspense fallback={null}>
-
-
-          <ContactForm />
-
-
+          <ContactForm replyTime={site.replyTime} />
         </Suspense>
 
         <p className="words-page__note">
