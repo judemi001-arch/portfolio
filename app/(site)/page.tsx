@@ -336,7 +336,7 @@ export default async function HomePage() {
       ) : null}
 
       <section
-        className="s-milk section"
+        className="s-ink section"
         id="capabilities"
         aria-labelledby="capabilities-title"
       >
@@ -393,7 +393,7 @@ export default async function HomePage() {
       </section>
 
       <section
-        className="s-ink section"
+        className="s-milk section"
         id="engagements"
         aria-labelledby="engagements-title"
       >
@@ -439,7 +439,7 @@ export default async function HomePage() {
       </section>
 
       <section
-        className="s-milk section"
+        className="s-ink section"
         id="process"
         aria-labelledby="process-title"
       >
@@ -479,7 +479,7 @@ export default async function HomePage() {
       </section>
 
       <section
-        className="s-ink section"
+        className="s-milk section"
         id="faq"
         aria-labelledby="faq-title"
       >
@@ -514,26 +514,28 @@ export default async function HomePage() {
       </section>
 
       <section
-        className="s-milk section cta"
+        className="s-ink section cta"
         id="contact"
         aria-labelledby="cta-title"
       >
         <div className="container cta__inner">
-          <div>
-            <p className="mono eyebrow" style={{ marginBottom: 34 }} data-reveal>
+          <div className="cta__intro">
+            <p className="mono eyebrow" data-reveal>
               {eyebrow("Get in touch")}
             </p>
 
             <h2 className="cta__title" id="cta-title" data-reveal>
               <EmphasisedHeading text={site.ctaTitle} />
             </h2>
+
+            <p className="cta__note" data-reveal>
+              {site.ctaNote}
+            </p>
           </div>
 
-          <p className="cta__note" data-reveal>
-            {site.ctaNote}
-          </p>
-
-          <ContactForm replyTime={site.replyTime} />
+          <div className="cta__panel" data-reveal>
+            <ContactForm replyTime={site.replyTime} />
+          </div>
 
           <div className="cta__meta">
             <a href={`mailto:${site.email}`}>{site.email}</a>
