@@ -1,6 +1,29 @@
 import type { Enquiry } from "@/lib/enquiries";
+import { readDoc, writeDoc } from "@/lib/json-doc";
 
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
+
+// Outcome of the most recent notification attempt, surfaced in the owner
+// console so a broken Resend key never silently eats enquiries.
+export type MailLog = { ok: boolean; at: string; error?: string };
+
+const MAIL_LOG_DOC = "mail-log.json";
+
+export async function recordMailFailure(error: unknown): Promise<void> {
+  await writeDoc(MAIL_LOG_DOC, {
+    ok: false,
+    at: new Date().toISOString(),
+    error: String(error instanceof Error ? error.message : error).slice(0, 300),
+  });
+}
+
+export async function recordMailSuccess(): Promise<void> {
+  await writeDoc(MAIL_LOG_DOC, { ok: true, at: new Date().toISOString() });
+}
+
+export async function getMailLog(): Promise<MailLog | null> {
+  return readDoc<MailLog | null>(MAIL_LOG_DOC, () => null);
+}
 
 export function emailDeliveryConfigured() {
  return Boolean(

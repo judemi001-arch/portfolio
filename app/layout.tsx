@@ -1,44 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Fraunces,
-  IBM_Plex_Mono,
-  Instrument_Serif,
-  Inter_Tight,
-} from "next/font/google";
-import { getSettings } from "@/lib/settings";
+import { getSettings, refreshSettings } from "@/lib/settings";
 import { absoluteUrl, keywords, siteGraph } from "@/lib/seo";
 import { siteUrl } from "@/lib/url";
 import { JsonLd } from "@/components/seo/json-ld";
+
+// Self-hosted fonts (fontsource). Building must never depend on reaching
+// fonts.googleapis.com, and these ship with font-display: swap already.
+import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/inter-tight/wght-italic.css";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource/instrument-serif";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const serifSoft = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-serif-soft",
-  display: "swap",
-});
-
-const sans = Inter_Tight({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
 export async function generateMetadata(): Promise<Metadata> {
+  await refreshSettings();
   const site = getSettings();
   const homeTitle = `${site.name} — Independent digital studio`;
   return {
@@ -90,15 +69,14 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 const themeScript = `(function(){try{var r=document.documentElement;var t=localStorage.getItem("khalifa-theme");var m=window.matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=(t==="light"||t==="dark")?t:(m?"dark":"light");r.dataset.direction="1";}catch(e){document.documentElement.dataset.theme="light";document.documentElement.dataset.direction="1";}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  await refreshSettings();
   const jsonLd = siteGraph();
 
   return (
@@ -107,7 +85,6 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       data-theme="light"
       data-direction="1"
-      className={`${serif.variable} ${serifSoft.variable} ${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

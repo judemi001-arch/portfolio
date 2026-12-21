@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
-import { getSettings } from "@/lib/settings";
+import { getSettings, refreshSettings } from "@/lib/settings";
 import { findCategory, SHOWCASE_CATEGORIES } from "@/lib/showcase";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = `${getSettings().name} — showcase example`;
+export const alt = "Studio showcase example";
 
 export function generateStaticParams() {
   return SHOWCASE_CATEGORIES.map((category) => ({ slug: category.slug }));
@@ -30,6 +30,7 @@ export default async function Image({
   const category = findCategory(slug);
   if (!category) return new Response("Not found", { status: 404 });
 
+  await refreshSettings();
   const site = getSettings();
   const [background, accent, detail] = category.swatch;
   const ink = readableInk(background);

@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { readDoc, writeDoc } from "@/lib/json-doc";
+import { mutateDoc, readDoc } from "@/lib/json-doc";
 
 export type Testimonial = {
  id: string;
@@ -37,8 +37,14 @@ async function load(): Promise<Testimonial[]> {
  return valid(await readDoc<unknown>("testimonials.json", () => []));
 }
 
-async function store(items: Testimonial[]): Promise<void> {
- await writeDoc("testimonials.json", items.slice(0, LIMIT));
+async function mutateAll(
+ fn: (items: Testimonial[]) => Testimonial[],
+): Promise<void> {
+ await mutateDoc<Testimonial[]>(
+ "testimonials.json",
+ () => [],
+ (raw) => fn(valid(raw)).slice(0, LIMIT),
+ );
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
@@ -71,7 +77,7 @@ export async function addTestimonial(input: {
  status: "pending",
  tokenHash: hash(token),
  };
- await store([item, ...(await load())]);
+ await mutateAll((items) => [item, ...items]);
  return { id: item.id, token };
 }
 
@@ -93,19 +99,20 @@ export async function updateTestimonial(
  if (!item || hash(token) !== item.tokenHash) return false;
  // Once approved the words are permanent.
  if (item.status === "published") return false;
- await store(
- items.map((entry) =>
- entry.id === id
- ? { ...entry, ...input, editedAt: new Date().toISOString() }
- : entry,
- ),
+ let updated = false;
+ await mutateAll((list) =>
+ list.map((entry) => {
+ if (entry.id !== id || entry.status === "published") return entry;
+ updated = true;
+ return { ...entry, ...input, editedAt: new Date().toISOString() };
+ }),
  );
- return true;
+ return updated;
 }
 
 export async function approveTestimonial(id: string) {
- await store(
- (await load()).map((item) =>
+ await mutateAll((items) =>
+ items.map((item) =>
  item.id === id
  ? { ...item, status: "published", approvedAt: new Date().toISOString() }
  : item,
@@ -114,13 +121,13 @@ export async function approveTestimonial(id: string) {
 }
 
 export async function unpublishTestimonial(id: string) {
- await store(
- (await load()).map((item) =>
+ await mutateAll((items) =>
+ items.map((item) =>
  item.id === id ? { ...item, status: "pending", approvedAt: "" } : item,
  ),
  );
 }
 
 export async function deleteTestimonial(id: string) {
- await store((await load()).filter((item) => item.id !== id));
+ await mutateAll((items) => items.filter((item) => item.id !== id));
 }

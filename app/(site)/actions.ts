@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { addEnquiry } from "@/lib/enquiries";
-import { getSettings } from "@/lib/settings";
-import { sendEnquiryEmail } from "@/lib/mail";
+import { getSettings, refreshSettings } from "@/lib/settings";
+import { recordMailFailure, recordMailSuccess, sendEnquiryEmail } from "@/lib/mail";
 import { addTestimonial, updateTestimonial } from "@/lib/testimonials";
+import { clientKey, overLimit } from "@/lib/throttle";
 
 export type EnquiryState = { error?: string; sent?: boolean };
 
@@ -20,33 +21,12 @@ function text(formData: FormData, key: string, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-// In-memory throttle against form spam bots: 3 enquiries per 10 min per IP.
-const enquiryAttempts = new Map<string, { count: number; until: number }>();
-function enquiryThrottled(ip: string): boolean {
-  const now = Date.now();
-  const entry = enquiryAttempts.get(ip);
-  if (!entry || entry.until < now) {
-    enquiryAttempts.set(ip, { count: 1, until: now + 10 * 60 * 1000 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > 3;
-}
-
 export async function submitEnquiry(
   _prev: EnquiryState,
   formData: FormData,
 ): Promise<EnquiryState> {
   if (text(formData, "honeypot", 80)) {
     return { sent: true };
-  }
-
-  const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
-  if (enquiryThrottled(ip)) {
-    return {
-      error: "You have sent several messages recently. Please try again in a few minutes.",
-    };
   }
 
   const name = text(formData, "name", 80);
@@ -65,6 +45,15 @@ export async function submitEnquiry(
     };
   }
 
+  // Throttle after validation so a typo can never lock a real person out:
+  // 3 stored enquiries per 10 minutes per IP (best-effort, per instance).
+  const ip = clientKey(await headers());
+  if (overLimit("enquiry", ip, 3, 10 * 60 * 1000)) {
+    return {
+      error: "You have sent several messages recently. Please try again in a few minutes.",
+    };
+  }
+
 let enquiry;
  try {
  enquiry = await addEnquiry({ name, email, company, timeline, message });
@@ -73,9 +62,14 @@ let enquiry;
  }
 
  try {
+ await refreshSettings();
  await sendEnquiryEmail(enquiry, getSettings().email);
+ await recordMailSuccess();
  } catch (error) {
  console.error("Enquiry saved, but the email notification failed:", error);
+ // Surface it in the owner console's Health section — a silently dropped
+ // notification is how enquiries get missed.
+ await recordMailFailure(error).catch(() => {});
  }
 
   revalidatePath("/portdevfolio");
@@ -111,6 +105,10 @@ export async function submitTestimonial(
   }
   if (quote.length < 40) {
     return { error: "A few more words, please — at least a sentence." };
+  }
+
+  if (overLimit("words", clientKey(await headers()), 5, 60 * 60 * 1000)) {
+    return { error: "You have sent several submissions recently. Please try again later." };
   }
 
   try {

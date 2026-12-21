@@ -1,15 +1,12 @@
 "use server";
 
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { spawn } from "node:child_process";
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { cookies, headers as headersList } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   getSettings,
-  saveSettings,
+  refreshSettings,
   type Capability,
   type Engagement,
   type Faq,
@@ -17,7 +14,10 @@ import {
   type Project,
   projectSlug,
   type Settings,
-  type Social, saveSettingsSynced,} from "@/lib/settings";
+  type Social,
+  saveSettingsSynced,
+} from "@/lib/settings";
+import { clientKey, overLimit } from "@/lib/throttle";
 import { resetAnalytics } from "@/lib/analytics";
 import {
   markEnquiriesRead,
@@ -31,7 +31,6 @@ import { expectedToken, setPassword, verifyPassword } from "@/lib/admin-credenti
 
 const COOKIE = "khalifa_admin";
 const MAX_AGE = 60 * 60 * 12;
-const UPLOAD_DIR = join(process.cwd(), "public", "uploads");
 const IMAGES_PAGE = "/portdevfolio/images";
 
 export type FormState = { error?: string; ok?: boolean };
@@ -43,25 +42,6 @@ export async function isAuthed() {
   const given = Buffer.from(token, "hex");
   const want = Buffer.from(expected, "hex");
   return given.length === want.length && timingSafeEqual(given, want);
-}
-
-// Simple in-memory throttle: bots get locked out per IP after 5 tries.
-const loginAttempts = new Map<string, { count: number; until: number }>();
-
-function throttled(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  const entry = loginAttempts.get(key);
-  if (!entry || entry.until < now) {
-    loginAttempts.set(key, { count: 1, until: now + windowMs });
-    return false;
-  }
-  entry.count += 1;
-  if (entry.count > limit) return true;
-  return false;
-}
-
-function clientKey(headers: Record<string, string | undefined>): string {
-  return headers["x-forwarded-for"]?.split(",")[0]?.trim() || headers["x-real-ip"] || "local";
 }
 
 function field(formData: FormData, key: string, max = 2000) {
@@ -78,8 +58,8 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     };
   }
 
-  const headers = (await headersList()) as unknown as Record<string, string | undefined>;
-  if (throttled(clientKey(headers), 5, 15 * 60 * 1000)) {
+  // Bots get locked out per IP after 5 tries (best-effort, per instance).
+  if (overLimit("login", clientKey(await headersList()), 5, 15 * 60 * 1000)) {
     return {
       error: "Too many attempts. Wait 15 minutes and try again.",
     };
@@ -103,8 +83,9 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
 export async function changePassword(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await isAuthed())) return { error: "Session expired. Sign in again." };
 
-  const headers = (await headersList()) as unknown as Record<string, string | undefined>;
-  if (throttled(`change:${clientKey(headers)}`, 10, 15 * 60 * 1000)) {
+  if (
+    overLimit("change-password", clientKey(await headersList()), 10, 15 * 60 * 1000)
+  ) {
     return { error: "Too many attempts. Wait 15 minutes and try again." };
   }
 
@@ -203,6 +184,7 @@ function collect(formData: FormData): Partial<Settings> {
   const textKeys = [
     "name",
     "tagline",
+    "replyTime",
     "description",
     "email",
     "phone",
@@ -351,39 +333,6 @@ async function compressImage(input: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-function ffmpegPath(): string | null {
-  const names = ["ffmpeg.exe", "ffmpeg"];
-  for (const name of names) {
-    const candidate = join(process.cwd(), "node_modules", "ffmpeg-static", name);
-    if (existsSync(candidate)) return candidate;
-  }
-  return null;
-}
-
-async function compressVideo(input: string, output: string): Promise<boolean> {
-  const binary = ffmpegPath();
-  if (!binary) return false;
-  return new Promise((resolve) => {
-    const child = spawn(
-      binary,
-      [
-        "-y",
-        "-i", input,
-        "-vf", "scale='min(1280,iw)':-2",
-        "-c:v", "libx264",
-        "-preset", "veryfast",
-        "-crf", "28",
-        "-movflags", "+faststart",
-        "-an",
-        output,
-      ],
-      { stdio: "ignore" },
-    );
-    child.on("error", () => resolve(false));
-    child.on("close", (code) => resolve(code === 0));
-  });
-}
-
 export async function saveImage(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await isAuthed())) return { error: "Session expired. Sign in again." };
 
@@ -434,7 +383,7 @@ export async function saveImage(_prev: FormState, formData: FormData): Promise<F
   }
 
   try {
-    saveSettingsSynced(withImage(current, target, url));
+    await saveSettingsSynced(withImage(current, target, url));
   } catch {
     await removeMedia(url);
     return { error: "The image could not be saved. Try again." };
@@ -466,42 +415,15 @@ export async function saveVideo(_prev: FormState, formData: FormData): Promise<F
  };
   }
 
-  const raw = Buffer.from(await file.arrayBuffer());
+  const payload = Buffer.from(await file.arrayBuffer());
   const ext = VIDEO_EXT[file.type] ?? "mp4";
-
-  // Compress locally when ffmpeg is available; on Vercel upload as-is.
-  let payload = raw;
-  let contentType = file.type;
-  if (ffmpegPath()) {
-    const name = mediaName(target, `${ext}.source`);
-    const source = join(UPLOAD_DIR, name);
-    const destination = join(UPLOAD_DIR, `${name}.out`);
-    try {
-      writeFileSync(source, raw);
-      const ok = await compressVideo(source, destination);
-      if (ok) {
-        payload = Buffer.from(readFileSync(destination));
-        contentType = "video/mp4";
-      }
-    } catch {
-      // Fall through and keep the original.
-    } finally {
-      try {
-        unlinkSync(source);
-      } catch {}
-      try {
-        unlinkSync(destination);
-      } catch {}
-    }
-  }
 
   const current = getSettings();
   const previous = targetImage(current, target);
-  const finalExt = contentType === "video/mp4" ? "mp4" : ext;
-  const name = mediaName(target, finalExt);
+  const name = mediaName(target, ext);
   let url: string | null;
   try {
-    url = await storeMedia(name, contentType, payload);
+    url = await storeMedia(name, file.type, payload);
   } catch {
     return { error: "Upload failed — check the Vercel Blob token and try again." };
   }
@@ -514,16 +436,16 @@ export async function saveVideo(_prev: FormState, formData: FormData): Promise<F
 
   try {
     if (target === "heroVideo") {
-      saveSettingsSynced({ heroVideo: url });
+      await saveSettingsSynced({ heroVideo: url });
     } else if (target.startsWith("project")) {
       const index = projectIndexOf(target);
-      saveSettingsSynced({
+      await saveSettingsSynced({
         projects: current.projects.map((project, i) =>
           i === index ? { ...project, video: url as string, image: "" } : project,
         ),
       });
     } else {
-      saveSettingsSynced(withImage(current, target, ""));
+      await saveSettingsSynced(withImage(current, target, ""));
     }
   } catch {
     await removeMedia(url);
@@ -547,7 +469,7 @@ export async function clearImage(_prev: FormState, formData: FormData): Promise<
   const previousVideo =
     index >= 0 ? (current.projects[index]?.video ?? "") : "";
 
-  saveSettingsSynced(withImage(current, target, ""));
+  await saveSettingsSynced(withImage(current, target, ""));
   if (previous) await removeMedia(previous);
   if (previousVideo) await removeMedia(previousVideo);
   revalidatePath("/", "layout");
@@ -560,7 +482,7 @@ export async function setProjectMockup(formData: FormData): Promise<void> {
   const mockup = formData.get("mockup") === "on";
   if (index >= 0) {
     const current = getSettings();
-    saveSettingsSynced({
+    await saveSettingsSynced({
       projects: current.projects.map((project, i) =>
         i === index ? { ...project, mockup } : project,
       ),
@@ -628,14 +550,17 @@ export async function setMaintenance(formData: FormData): Promise<void> {
 
 export async function runBackup(): Promise<void> {
   if (!(await isAuthed())) redirect("/portdevfolio");
-  const snapshot = createBackup();
+  const snapshot = await createBackup();
   revalidatePath("/portdevfolio/health");
   redirect(`/portdevfolio/health?saved=${snapshot ? "backup" : "backup-failed"}`);
 }
 
 export async function sweepUploads(): Promise<void> {
   if (!(await isAuthed())) redirect("/portdevfolio");
-  const result = cleanUploads();
+  // Refresh first: cleanUploads decides what to keep from the live settings,
+  // and a stale cache could treat freshly referenced media as orphaned.
+  await refreshSettings();
+  const result = await cleanUploads();
   revalidatePath("/portdevfolio/health");
   revalidatePath("/", "layout");
   redirect(`/portdevfolio/health?saved=clean&removed=${result.removed}`);

@@ -1,6 +1,4 @@
-import { statSync } from "node:fs";
-import { join } from "node:path";
-import { readDoc, writeDoc } from "@/lib/json-doc";
+import { docUpdatedAt, mutateDoc, readDoc, writeDoc } from "@/lib/json-doc";
 
 export type Analytics = {
   views: number;
@@ -10,8 +8,6 @@ export type Analytics = {
   referrers: Record<string, number>;
   paths: Record<string, number>;
 };
-
-const FILE = join(process.cwd(), "data", "analytics.json");
 
 const EMPTY: Analytics = {
   views: 0,
@@ -49,12 +45,7 @@ export async function getAnalytics(): Promise<Analytics> {
   }
 }
 
-async function write(next: Analytics) {
-  await writeDoc("analytics.json", next);
-}
-
 export async function recordVisit(path: string, referrer: string) {
-  const current = await getAnalytics();
   const now = new Date().toISOString();
   const safePath = path.slice(0, 120) || "/";
   const host = referrer
@@ -66,26 +57,25 @@ export async function recordVisit(path: string, referrer: string) {
         }
       })()
     : "direct";
- await write({
-    views: current.views + 1,
+
+  // Read-modify-write under the document lock so concurrent visits in this
+  // process never overwrite each other's counts.
+  await mutateDoc<Analytics>("analytics.json", () => ({ ...EMPTY }), (current) => ({
+    views: (typeof current.views === "number" ? current.views : 0) + 1,
     firstVisit: current.firstVisit || now,
     lastVisit: now,
-    days: bump(current.days, today()),
-    referrers: bump(current.referrers, host),
-    paths: bump(current.paths, safePath),
-  });
+    days: bump(current.days ?? {}, today()),
+    referrers: bump(current.referrers ?? {}, host),
+    paths: bump(current.paths ?? {}, safePath),
+  }));
 }
 
 export async function resetAnalytics() {
-  await write({ ...EMPTY });
+  await writeDoc("analytics.json", { ...EMPTY });
 }
 
-export function analyticsUpdatedAt(): Date | null {
-  try {
-    return statSync(FILE).mtime;
-  } catch {
-    return null;
-  }
+export async function analyticsUpdatedAt(): Promise<Date | null> {
+  return docUpdatedAt("analytics.json");
 }
 
 export function viewsToday(data: Analytics) {

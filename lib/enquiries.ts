@@ -1,4 +1,4 @@
-import { readDoc, writeDoc } from "@/lib/json-doc";
+import { mutateDoc, readDoc } from "@/lib/json-doc";
 
 export type Enquiry = {
   id: string;
@@ -25,12 +25,10 @@ function valid(raw: unknown): Enquiry[] {
   );
 }
 
-async function load(): Promise<Enquiry[]> {
-  return valid(await readDoc<unknown>("enquiries.json", () => []));
-}
+const EMPTY: Enquiry[] = [];
 
-async function store(items: Enquiry[]): Promise<void> {
-  await writeDoc("enquiries.json", items.slice(0, LIMIT));
+async function load(): Promise<Enquiry[]> {
+  return valid(await readDoc<unknown>("enquiries.json", () => EMPTY));
 }
 
 export async function getEnquiries(): Promise<Enquiry[]> {
@@ -38,27 +36,39 @@ export async function getEnquiries(): Promise<Enquiry[]> {
   return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export async function addEnquiry(input: Omit<Enquiry, "id" | "createdAt" | "read">): Promise<Enquiry> {
+export async function addEnquiry(
+  input: Omit<Enquiry, "id" | "createdAt" | "read">,
+): Promise<Enquiry> {
   const enquiry: Enquiry = {
     ...input,
     id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
     createdAt: new Date().toISOString(),
     read: false,
   };
-  await store([enquiry, ...(await load())]);
+  await mutateDoc<Enquiry[]>(
+    "enquiries.json",
+    () => EMPTY,
+    (current) => [enquiry, ...valid(current)].slice(0, LIMIT),
+  );
   return enquiry;
 }
 
 export async function removeEnquiry(id: string): Promise<void> {
-  await store((await load()).filter((item) => item.id !== id));
+  await mutateDoc<Enquiry[]>("enquiries.json", () => EMPTY, (current) =>
+    valid(current).filter((item) => item.id !== id),
+  );
 }
 
 export async function markEnquiriesRead(): Promise<void> {
-  await store((await load()).map((item) => ({ ...item, read: true })));
+  await mutateDoc<Enquiry[]>("enquiries.json", () => EMPTY, (current) =>
+    valid(current).map((item) => ({ ...item, read: true })),
+  );
 }
 
 export async function markEnquiryRead(id: string): Promise<void> {
-  await store((await load()).map((item) => (item.id === id ? { ...item, read: true } : item)));
+  await mutateDoc<Enquiry[]>("enquiries.json", () => EMPTY, (current) =>
+    valid(current).map((item) => (item.id === id ? { ...item, read: true } : item)),
+  );
 }
 
 export async function unreadCount(): Promise<number> {

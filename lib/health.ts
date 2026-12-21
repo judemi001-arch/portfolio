@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { blobToken } from "@/lib/storage";
-import { emailDeliveryConfigured } from "@/lib/mail";
+import { emailDeliveryConfigured, getMailLog } from "@/lib/mail";
+import { hasStoredPassword } from "@/lib/admin-credentials";
 import type { Settings } from "@/lib/settings";
 
 export type HealthCheck = {
@@ -10,17 +11,40 @@ export type HealthCheck = {
   ok: boolean;
 };
 
-export function uploadsUsage() {
+/**
+ * Media usage. In production the pictures and film live in the blob store
+ * (everything outside `portfolio-data/`); locally they are in public/uploads.
+ */
+export async function uploadsUsage(): Promise<{ files: number; bytes: number }> {
+  const token = blobToken();
+  if (token) {
+    try {
+      const { list } = await import("@vercel/blob");
+      let files = 0;
+      let bytes = 0;
+      let cursor: string | undefined;
+      do {
+        const page = await list({ token, limit: 100, cursor });
+        for (const blob of page.blobs) {
+          if (blob.pathname.startsWith("portfolio-data/")) continue;
+          files += 1;
+          bytes += blob.size;
+        }
+        cursor = page.hasMore ? page.cursor : undefined;
+      } while (cursor);
+      return { files, bytes };
+    } catch {}
+  }
   const dir = join(process.cwd(), "public", "uploads");
   try {
-    const files = readdirSync(dir);
+    const local = readdirSync(dir);
     let bytes = 0;
-    for (const file of files) {
+    for (const file of local) {
       try {
         bytes += statSync(join(dir, file)).size;
       } catch {}
     }
-    return { files: files.length, bytes };
+    return { files: local.length, bytes };
   } catch {
     return { files: 0, bytes: 0 };
   }
@@ -38,10 +62,12 @@ function writable(dir: string) {
   }
 }
 
-export function siteHealth(settings: Settings): HealthCheck[] {
+export async function siteHealth(settings: Settings): Promise<HealthCheck[]> {
   const dataDir = join(process.cwd(), "data");
-  const uploads = uploadsUsage();
+  const uploads = await uploadsUsage();
   const withImages = settings.projects.filter((p) => p.image).length;
+  const storedPassword = await hasStoredPassword();
+  const mailLog = await getMailLog();
 
   // In production the filesystem is read-only and all small documents and
  // media live in the blob store, so a read-only disk is not a failure.
@@ -50,7 +76,7 @@ export function siteHealth(settings: Settings): HealthCheck[] {
  {
  label: "Settings store",
  detail: blob
- ? "Sonnet Blob · portfolio-data/"
+ ? "Vercel Blob · portfolio-data/"
  : writable(dataDir)
  ? "Writable · data/site.json"
  : "Not writable",
@@ -59,7 +85,7 @@ export function siteHealth(settings: Settings): HealthCheck[] {
  {
  label: "Image uploads",
  detail: blob
- ? "Sonnet Blob"
+ ? "Vercel Blob"
  : `${uploads.files} files · ${(uploads.bytes / 1024 / 1024).toFixed(1)} MB`,
  ok: blob || writable(join(process.cwd(), "public", "uploads")),
  },
@@ -70,10 +96,12 @@ export function siteHealth(settings: Settings): HealthCheck[] {
  },
     {
       label: "Admin password",
-      detail: process.env.ADMIN_PASSWORD
-        ? "Configured from environment"
-        : "ADMIN_PASSWORD missing — admin locked",
-      ok: Boolean(process.env.ADMIN_PASSWORD),
+      detail: storedPassword
+        ? "Set (console override or environment)"
+        : process.env.ADMIN_PASSWORD
+          ? "Configured from environment"
+          : "ADMIN_PASSWORD missing — admin locked",
+      ok: storedPassword || Boolean(process.env.ADMIN_PASSWORD),
     },
     {
       label: "Public domain",
@@ -89,10 +117,14 @@ export function siteHealth(settings: Settings): HealthCheck[] {
     },
  {
  label: "Email delivery",
- detail: emailDeliveryConfigured()
- ? "Resend configured"
- : "RESEND_API_KEY and RESEND_FROM_EMAIL missing",
- ok: emailDeliveryConfigured(),
+ detail: !emailDeliveryConfigured()
+ ? "RESEND_API_KEY and RESEND_FROM_EMAIL missing"
+ : mailLog && !mailLog.ok
+   ? `Last notification failed ${mailLog.at.slice(0, 10)}${mailLog.error ? ` — ${mailLog.error}` : ""}`
+   : mailLog?.ok
+     ? "Resend configured · last notification delivered"
+     : "Resend configured",
+ ok: emailDeliveryConfigured() && !(mailLog && !mailLog.ok),
  },
     {
       label: "WhatsApp button",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getSettings } from "@/lib/settings";
+import { getSettings, refreshSettings } from "@/lib/settings";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { privateMetadata } from "@/lib/seo";
 
@@ -12,9 +12,10 @@ export function generateMetadata(): Metadata {
   );
 }
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  await refreshSettings();
   const site = getSettings();
 
   return (

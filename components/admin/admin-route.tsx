@@ -61,13 +61,13 @@ async function Panel({
         days,
         referrers: Object.entries(analytics.referrers).slice(0, 8),
         paths: Object.entries(analytics.paths).slice(0, 8),
-        updatedAt: analyticsUpdatedAt()?.toISOString() ?? null,
+        updatedAt: (await analyticsUpdatedAt())?.toISOString() ?? null,
       }}
-      health={siteHealth(settings)}
-      uploads={uploadsUsage()}
-      dataSize={dataSize()}
-      backups={listBackups()}
-      updatedAt={settingsUpdatedAt()?.toISOString() ?? null}
+      health={await siteHealth(settings)}
+      uploads={await uploadsUsage()}
+      dataSize={await dataSize()}
+      backups={await listBackups()}
+      updatedAt={(await settingsUpdatedAt())?.toISOString() ?? null}
     />
   );
 }

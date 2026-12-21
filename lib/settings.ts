@@ -1,8 +1,8 @@
 
 import { unstable_noStore } from "next/cache";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readDoc, writeDoc } from "@/lib/json-doc";
+import { docUpdatedAt, mutateDoc, readDoc } from "@/lib/json-doc";
 
 export type NavItem = { label: string; href: string };
 export type Social = { label: string; href: string };
@@ -64,6 +64,8 @@ export type Settings = {
 
   ctaTitle: string;
   ctaNote: string;
+  /** How long a first reply takes, e.g. "two working days". */
+  replyTime: string;
 
   projects: Project[];
   maintenance: boolean;
@@ -229,6 +231,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ctaTitle: "Let's discuss your project.",
   ctaNote:
     "Tell us what your business does, what you want to build and what the finished result needs to achieve. We'll review your enquiry and get back to you personally.",
+  replyTime: "two working days",
 
   projects: defaultProjects,
   maintenance: false,
@@ -412,7 +415,7 @@ function normaliseFaqs(raw: unknown): Faq[] {
   return items.length > 0 ? items : DEFAULT_SETTINGS.faqs;
 }
 
-function normalise(raw: unknown): Settings {
+export function normaliseSettings(raw: unknown): Settings {
   const data = (raw ?? {}) as Partial<Settings>;
 
   return {
@@ -457,6 +460,7 @@ function normalise(raw: unknown): Settings {
 
     ctaTitle: clean(data.ctaTitle, DEFAULT_SETTINGS.ctaTitle, 160),
     ctaNote: clean(data.ctaNote, DEFAULT_SETTINGS.ctaNote, 400),
+    replyTime: clean(data.replyTime, DEFAULT_SETTINGS.replyTime, 60),
 
     projects: normaliseProjects(data.projects),
     maintenance: data.maintenance === true,
@@ -470,7 +474,7 @@ let cache: Settings | null = null;
 
 function local(): Settings {
   try {
-    return normalise(JSON.parse(readFileSync(FILE, "utf8")));
+    return normaliseSettings(JSON.parse(readFileSync(FILE, "utf8")));
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -484,13 +488,13 @@ export async function refreshSettings(): Promise<Settings> {
   unstable_noStore();
 
   const data = await readDoc<unknown>("site.json", () => null);
-  cache = data ? normalise(data) : local();
+  cache = data ? normaliseSettings(data) : local();
 
   return cache;
 }
 
 export function saveSettings(input: Partial<Settings>): Settings {
-  const next = normalise({ ...getSettings(), ...input });
+  const next = normaliseSettings({ ...getSettings(), ...input });
   cache = next;
 
   return next;
@@ -499,16 +503,18 @@ export function saveSettings(input: Partial<Settings>): Settings {
 export async function saveSettingsSynced(
   input: Partial<Settings>,
 ): Promise<Settings> {
-  const next = saveSettings(input);
-  await writeDoc("site.json", next);
+  // Read-modify-write against the authoritative store (blob in production)
+  // under the document lock, so a save never starts from a stale local copy.
+  const next = await mutateDoc<Settings>(
+    "site.json",
+    () => DEFAULT_SETTINGS,
+    (current) => normaliseSettings({ ...current, ...input }),
+  );
+  cache = next;
 
   return next;
 }
 
-export function settingsUpdatedAt(): Date | null {
-  try {
-    return statSync(FILE).mtime;
-  } catch {
-    return null;
-  }
+export async function settingsUpdatedAt(): Promise<Date | null> {
+  return docUpdatedAt("site.json");
 }

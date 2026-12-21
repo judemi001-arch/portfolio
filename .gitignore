@@ -27,7 +27,23 @@
 /.shots$s.png
 /dev-server.log
 /backups
+
+# runtime data — people's messages, emails and per-deployment counters must
+# never be committed (they live in Vercel Blob in production). site.json is
+# kept as the content seed; these are not.
 /data/admin-credentials.json
+/data/enquiries.json
+/data/testimonials.json
+/data/analytics.json
+/data/mail-log.json
+/data/*.tmp
+
+# New media uploads go to Vercel Blob. The three tracked seed files below
+# are referenced by data/site.json and stay in the repo on purpose.
+/public/uploads/*
+!/public/uploads/hero-film-2026-12-05-2027-299ef3.mp4
+!/public/uploads/project0-1796496337920.png
+!/public/uploads/project3-1796496363769.jpg
 
 # debug
 npm-debug.log*

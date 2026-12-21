@@ -22,6 +22,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  await refreshSettings();
   const site = getSettings();
   const project = site.projects.find((item) => item.slug === slug);
   if (!project) return privateMetadata("Work", `/work/${slug}`);
@@ -40,6 +41,7 @@ export async function generateMetadata({
 async function ProjectView({ params }: { params: Promise<{ slug: string }> }) {
   await connection();
   const { slug } = await params;
+  await refreshSettings();
   const site = getSettings();
   const index = site.projects.findIndex((item) => item.slug === slug);
 

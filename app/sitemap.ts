@@ -3,10 +3,10 @@ import { getSettings, settingsUpdatedAt } from "@/lib/settings";
 import { SHOWCASE_CATEGORIES } from "@/lib/showcase";
 import { absoluteUrl, assetUrl } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = getSettings();
   const builtAt = new Date();
-  const settingsModified = settingsUpdatedAt() ?? builtAt;
+  const settingsModified = (await settingsUpdatedAt()) ?? builtAt;
 
   const entries: MetadataRoute.Sitemap = [
     {
@@ -45,6 +45,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: builtAt,
       changeFrequency: "monthly",
       priority: 0.5,
+    },
+    {
+      url: absoluteUrl("/privacy"),
+      lastModified: settingsModified,
+      changeFrequency: "yearly",
+      priority: 0.3,
     },
     ...site.projects.map((project) => ({
       url: absoluteUrl(`/work/${project.slug}`),

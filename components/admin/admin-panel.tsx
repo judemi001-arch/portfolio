@@ -624,6 +624,16 @@ export function AdminPanel({
               <span>Tagline</span>
               <input name="tagline" defaultValue={settings.tagline} maxLength={160} />
             </label>
+            <label className="admin__field">
+              <span>Reply time</span>
+              <input
+                name="replyTime"
+                defaultValue={settings.replyTime}
+                maxLength={80}
+                placeholder="two working days"
+              />
+              <small>Shown where the site promises a reply.</small>
+            </label>
             <label className="admin__field admin__field--wide">
               <span>Search description</span>
               <textarea name="description" defaultValue={settings.description} rows={3} maxLength={400} />
@@ -981,7 +991,7 @@ export function AdminPanel({
           <MediaSlot
             target="heroVideo"
             label="Hero film"
-            hint="Plays muted on a loop where the image would sit. Any size up to 120 MB; compressed to 1280px wide on upload."
+            hint="Plays muted on a loop where the image would sit. Up to 4.5 MB (the host rejects larger files) — trim the clip before uploading; it is stored as-is."
             current={settings.heroVideo}
             video
           />
