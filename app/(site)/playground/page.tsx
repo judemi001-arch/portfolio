@@ -45,9 +45,9 @@ export default function PlaygroundPage() {
             Play with <em className="italic">possibilities.</em>
           </h1>
           <p className="lede" style={{ marginTop: 20 }}>
-            Explore different visual directions, experiment with design
-            choices and discover the possibilities for your next digital
-            experience.
+            Try different looks for your website. Tap an option and watch the
+            preview change. When you find one you like, take it to the project
+            form.
           </p>
         </div>
       </header>

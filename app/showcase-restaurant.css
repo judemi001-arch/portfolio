@@ -262,3 +262,39 @@
   .eg-signatures__grid, .eg-words__grid { grid-template-columns: 1fr; }
   .eg-confirm { padding: 22px; }
 }
+
+/* ---------- List view stays a list at every width ----------
+   The responsive rules above reset `.eg-menu__grid`, which used to turn the
+   list layout back into cards — making the Grid/List toggle do nothing on
+   tablets and phones. These overrides keep list mode as one column of
+   side-by-side rows no matter the screen size. */
+
+.eg-menu__grid.eg-menu__grid--list {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 700px) {
+  .eg-menu__grid.eg-menu__grid--list .eg-dish {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .eg-menu__grid.eg-menu__grid--list .eg-dish__art {
+    flex: 0 0 clamp(96px, 30%, 140px);
+  }
+  .eg-menu__grid.eg-menu__grid--list .eg-dish__art svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .eg-menu__grid.eg-menu__grid--list .eg-dish__body {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    padding: 12px 14px;
+  }
+  .eg-menu__grid.eg-menu__grid--list .eg-dish__foot {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}

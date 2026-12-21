@@ -20,7 +20,7 @@ export function generateMetadata(): Metadata {
 
 export default function ShowcasePage() {
   return (
-    <div>
+    <div className="s-milk">
     <JsonLd data={showcaseCollectionGraph()} />
       <section className="section showcase-hero">
         <div className="container">

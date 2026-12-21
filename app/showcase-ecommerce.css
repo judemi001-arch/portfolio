@@ -89,6 +89,7 @@
   display: flex;
   align-items: center;
   flex: 1;
+  min-width: 0;
   max-width: 380px;
   background: #fff;
   border: 1.5px solid var(--chp-line);
@@ -1123,6 +1124,25 @@
   .chp-sort { margin-left: 0; }
   .chp-bag { width: 100%; }
   .chp-track__label { font-size: 0.6rem; }
+}
+
+/* Phones: the search moves to its own row so the cart button and the
+   menu button always stay on screen. */
+@media (max-width: 480px) {
+  .chp-head {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .chp-search {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  /* The nav is hidden on phones but still present in the DOM, so the
+     `~` sibling rule above keeps the cart from being pushed right. */
+  .chp-head .chp-cart {
+    margin-left: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

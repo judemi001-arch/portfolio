@@ -32,13 +32,13 @@ export type ArrangementId = "classic" | "impact" | "story";
 export type DeviceId = "desktop" | "tablet" | "mobile";
 
 export const WEBSITE_STYLES: Option<WebsiteStyle>[] = [
-  { value: "clean", label: "Clean minimal" },
+  { value: "clean", label: "Clean & minimal" },
   { value: "luxury", label: "Luxury" },
   { value: "editorial", label: "Editorial" },
   { value: "corporate", label: "Corporate" },
   { value: "modern", label: "Modern" },
-  { value: "bold", label: "Bold graphic" },
-  { value: "cinematic", label: "Dark cinematic" },
+  { value: "bold", label: "Bold & graphic" },
+  { value: "cinematic", label: "Dark & cinematic" },
   { value: "playful", label: "Playful" },
   { value: "futuristic", label: "Futuristic" },
 ];
@@ -54,39 +54,39 @@ export const PALETTES: (Option<PaletteId> & { colors: [string, string, string, s
 ];
 
 export const TYPOGRAPHY: Option<TypographyId>[] = [
-  { value: "serif-sans", label: "Instrument Serif / Inter Tight" },
-  { value: "soft-sans", label: "Fraunces / Inter Tight" },
-  { value: "mono-sans", label: "IBM Plex Mono / Inter Tight" },
-  { value: "sans-mono", label: "Inter Tight / IBM Plex Mono body" },
-  { value: "grand-serif", label: "Fraunces / Instrument Serif body" },
+  { value: "serif-sans", label: "Serif headings, simple text" },
+  { value: "soft-sans", label: "Soft serif headings" },
+  { value: "mono-sans", label: "Typewriter-style text" },
+  { value: "sans-mono", label: "Modern sans, mono details" },
+  { value: "grand-serif", label: "Elegant big-serif feel" },
 ];
 
 export const HEROES: Option<HeroId>[] = [
-  { value: "centred", label: "Centred" },
-  { value: "split", label: "Split-screen" },
-  { value: "editorial", label: "Editorial typography" },
-  { value: "image-led", label: "Image-led" },
-  { value: "full-width", label: "Full-width statement" },
-  { value: "asymmetric", label: "Asymmetric" },
+  { value: "centred", label: "Headline in the middle" },
+  { value: "split", label: "Text beside an image" },
+  { value: "editorial", label: "Big text headline" },
+  { value: "image-led", label: "Large photo background" },
+  { value: "full-width", label: "Full-width headline" },
+  { value: "asymmetric", label: "Off-centre layout" },
 ];
 
 export const NAVS: Option<NavId>[] = [
-  { value: "classic", label: "Classic bar" },
-  { value: "centred", label: "Centred brand" },
-  { value: "underline", label: "Minimal underline" },
-  { value: "boxed", label: "Boxed & bordered" },
+  { value: "classic", label: "Standard bar" },
+  { value: "centred", label: "Logo in the middle" },
+  { value: "underline", label: "Simple underline links" },
+  { value: "boxed", label: "Boxed with borders" },
 ];
 
 export const BUTTONS: Option<ButtonId>[] = [
-  { value: "sharp", label: "Sharp" },
+  { value: "sharp", label: "Square corners" },
   { value: "rounded", label: "Soft corners" },
-  { value: "pill", label: "Pill" },
-  { value: "outline", label: "Outline" },
+  { value: "pill", label: "Pill shape" },
+  { value: "outline", label: "Outlined" },
 ];
 
 export const ARRANGEMENTS: Option<ArrangementId>[] = [
-  { value: "classic", label: "Classic flow" },
-  { value: "impact", label: "Impact first" },
+  { value: "classic", label: "Standard order" },
+  { value: "impact", label: "Bold statement first" },
   { value: "story", label: "Story first" },
 ];
 

@@ -121,6 +121,16 @@
 /* ---------- Sample page chrome ---------- */
 
 .sample-page {
+  /* The chrome and the strip below the sample sit directly on the
+     charcoal body — provide the surface variables that .btn and friends
+     expect from an .s-milk / .s-ink section. */
+  --ink: 245, 242, 234;
+  --fg: var(--milk);
+  --bg: var(--charcoal);
+  --muted: rgba(var(--ink), 0.62);
+  --hair: rgba(var(--ink), 0.16);
+  --hair-strong: rgba(var(--ink), 0.34);
+  --wash: rgba(var(--ink), 0.05);
   padding-top: var(--header-h);
 }
 
