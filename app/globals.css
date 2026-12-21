@@ -4445,14 +4445,27 @@ body[data-menu="open"] .whatsapp-float {
   --hair: rgba(245, 242, 234, 0.16);
   --hair-strong: rgba(245, 242, 234, 0.42);
   --wash: rgba(245, 242, 234, 0.05);
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--fg);
 }
 
 [data-theme="dark"] #work,
 [data-theme="dark"] #contact {
   --bg: #0f0f0e;
-  background: var(--bg);
+  background-color: var(--bg);
+}
+
+/* A soft glow follows the pointer across the slabs (desktop pointers
+   only — SlabSpotlight writes --mx / --my). */
+@media (pointer: fine) {
+  #work,
+  #contact {
+    background-image: radial-gradient(
+      560px circle at var(--mx, 50%) var(--my, 16%),
+      rgba(245, 242, 234, 0.07),
+      transparent 62%
+    );
+  }
 }
 
 /* Studio — the statement is the section. */
@@ -4636,5 +4649,531 @@ body[data-menu="open"] .whatsapp-float {
 
   #contact .cta__inner {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ================================================================
+   Motion & mascots
+   ---------------------------------------------------------------
+   The studio character (components/mascots.tsx) breathes, blinks and
+   waves through the shared .m-* keyframes below, plus the scroll
+   choreography for the process timeline, hero entrance, slab edge
+   reveals and the small interface joys (progress line, sticky CTA,
+   loader, preview cross-fade).
+   ================================================================ */
+
+:root {
+  --clay: #c96f4a;
+}
+
+/* ---------------- Mascot base ---------------- */
+
+.mascot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.m-bob {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: m-bob 3.6s ease-in-out infinite;
+}
+
+.m-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-blink 5.4s ease-in-out infinite;
+}
+
+.m-arm {
+  transform-box: view-box;
+  transform-origin: 103px 92px;
+  animation: m-wave 1.2s ease-in-out infinite;
+}
+
+.m-prop {
+  transform-box: view-box;
+  transform-origin: 122px 70px;
+  animation: m-tilt 4.4s ease-in-out infinite;
+}
+
+.m-sway {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: m-sway 5s ease-in-out infinite;
+}
+
+@keyframes m-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes m-blink {
+  0%, 90%, 94%, 100% { transform: scaleY(1); }
+  92% { transform: scaleY(0.08); }
+}
+
+@keyframes m-wave {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(17deg); }
+}
+
+@keyframes m-tilt {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes m-sway {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+
+/* ---------------- Placements ---------------- */
+
+.studio__mascot {
+  width: clamp(104px, 11vw, 148px);
+  margin-top: clamp(20px, 3vw, 34px);
+}
+
+.faq__mascot {
+  width: clamp(120px, 13vw, 168px);
+  margin-top: 4px;
+}
+
+#contact .cta__mascot {
+  width: clamp(150px, 17vw, 220px);
+}
+
+.notfound__mascot {
+  width: clamp(130px, 17vw, 190px);
+}
+
+.words-page__mascot {
+  width: clamp(130px, 15vw, 180px);
+  margin: 10px 0 6px auto;
+}
+
+.site-footer {
+  position: relative;
+}
+
+.footer__mascot {
+  width: clamp(70px, 7vw, 96px);
+  margin-top: -44px;
+  flex: none;
+  pointer-events: none;
+}
+
+.pg__panel-head {
+  position: relative;
+}
+
+.pg__mascot {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  width: clamp(62px, 6vw, 84px);
+  pointer-events: none;
+}
+
+/* ---------------- Slab edge reveals ---------------- */
+
+.edge-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(245, 242, 234, 0.55);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.5s var(--ease-out) 0.2s;
+}
+
+#work .edge-line,
+#contact .edge-line {
+  opacity: 1;
+}
+
+#work .edge-line.data-in,
+#contact .edge-line.data-in {
+  transform: scaleX(1);
+}
+
+/* ---------------- Process — the timeline lights up ---------------- */
+
+#process .process-step__index {
+  transition:
+    opacity 0.8s var(--ease-out) var(--d, 0ms),
+    color 0.8s var(--ease-out) var(--d, 0ms);
+}
+
+#process .process-step.data-in .process-step__index {
+  opacity: 1;
+  color: var(--fg);
+}
+
+#process .process-step__index::after {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease-out) calc(var(--d, 0ms) + 320ms);
+}
+
+#process .process-step.data-in .process-step__index::after {
+  transform: scaleX(1);
+}
+
+.process-step {
+  position: relative;
+}
+
+.process-step__glyph {
+  position: absolute;
+  top: clamp(24px, 2.6vw, 34px);
+  right: clamp(4px, 1vw, 14px);
+  width: clamp(40px, 3.2vw, 54px);
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out) var(--gd, 420ms);
+  pointer-events: none;
+}
+
+.process-step.data-in .process-step__glyph {
+  opacity: 0.55;
+}
+
+.process-glyph {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.process-glyph path,
+.process-glyph rect,
+.process-glyph circle {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+}
+
+.process-step.data-in .process-glyph path,
+.process-step.data-in .process-glyph rect,
+.process-step.data-in .process-glyph circle {
+  animation: glyph-draw 1.2s var(--ease-out) var(--gd, 420ms) forwards;
+}
+
+@keyframes glyph-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ---------------- Hero entrance (beyond the title rise) ---------------- */
+
+.hero__eyebrow {
+  animation: fade-up 0.8s var(--ease-out) 0.5s both;
+}
+
+.hero__body {
+  animation: fade-up 0.9s var(--ease-out) 0.65s both;
+}
+
+.hero__art {
+  animation: fade-in 1.2s var(--ease-out) 0.3s both;
+}
+
+.hero__foot {
+  animation: fade-up 0.9s var(--ease-out) 0.95s both;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------------- FAQ — answers glide open ---------------- */
+
+.faq__item[open] p {
+  animation: faq-answer 0.5s var(--ease-out) both;
+}
+
+@keyframes faq-answer {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------------- Header reading progress ---------------- */
+
+.header__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--clay);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0.9;
+}
+
+/* ---------------- Sticky mobile CTA ---------------- */
+
+.sticky-cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(30, 30, 29, 0.97);
+  color: var(--milk);
+  border-top: 1px solid rgba(245, 242, 234, 0.22);
+  transform: translateY(112%);
+  visibility: hidden;
+  transition:
+    transform 0.45s var(--ease-out),
+    visibility 0s linear 0.45s;
+}
+
+.sticky-cta[data-show="true"] {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 0.45s var(--ease-out),
+    visibility 0s;
+}
+
+.sticky-cta__text {
+  font-size: 0.82rem;
+  color: rgba(245, 242, 234, 0.72);
+}
+
+.sticky-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--milk);
+  color: var(--charcoal);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 11px 20px;
+  border-radius: 999px;
+  /* keep clear of the floating chat button */
+  margin-right: 84px;
+  flex: none;
+}
+
+@media (min-width: 701px) {
+  .sticky-cta { display: none; }
+}
+
+/* ---------------- WhatsApp float — one gentle hello ---------------- */
+
+.whatsapp-float::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  border: 2px solid #25d366;
+  opacity: 0;
+  pointer-events: none;
+  animation: wa-ring 1.5s var(--ease-out) 1s 2;
+}
+
+@keyframes wa-ring {
+  0% { opacity: 0.85; transform: scale(0.94); }
+  100% { opacity: 0; transform: scale(1.32); }
+}
+
+/* ---------------- Branded route loader ---------------- */
+
+.loader-mark {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  z-index: 5;
+}
+
+.loader-mark__word {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.7rem;
+  letter-spacing: -0.03em;
+  color: var(--milk);
+  animation: loader-breathe 1.5s ease-in-out infinite;
+}
+
+.loader-mark__bar {
+  position: relative;
+  width: 128px;
+  height: 2px;
+  background: rgba(245, 242, 234, 0.18);
+  overflow: hidden;
+}
+
+.loader-mark__bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--clay);
+  transform-origin: left center;
+  animation: loader-run 1.15s var(--ease-out) infinite;
+}
+
+@keyframes loader-breathe {
+  0%, 100% { opacity: 0.65; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
+
+@keyframes loader-run {
+  0% { transform: scaleX(0); transform-origin: left center; }
+  52% { transform: scaleX(1); transform-origin: left center; }
+  53% { transform: scaleX(1); transform-origin: right center; }
+  100% { transform: scaleX(0); transform-origin: right center; }
+}
+
+/* ---------------- Playground micro-joy ---------------- */
+
+.pg-option[aria-pressed="true"] {
+  animation: pg-pop 0.34s var(--ease-out);
+}
+
+.pg-option:active {
+  transform: scale(0.96);
+}
+
+.pg__scroll > * {
+  animation: pv-in 0.4s var(--ease-out);
+}
+
+@keyframes pg-pop {
+  0% { transform: scale(0.94); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes pv-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------------- Work index — preview lands, titles slide ---------------- */
+
+.work-preview__frame {
+  transform: scale(0.9) rotate(-2deg);
+  opacity: 0;
+  transition:
+    transform 0.5s var(--ease-out),
+    opacity 0.35s ease;
+}
+
+.work-preview[data-visible="true"] .work-preview__frame {
+  transform: none;
+  opacity: 1;
+}
+
+.work-preview__cap {
+  opacity: 0;
+  transition: opacity 0.4s ease 0.1s;
+}
+
+.work-preview[data-visible="true"] .work-preview__cap {
+  opacity: 1;
+}
+
+.work-row__title {
+  display: inline-block;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.work-row:hover .work-row__title,
+.work-row:focus-visible .work-row__title {
+  transform: translateX(10px);
+}
+
+/* ---------------- Showcase cards — a slower, richer hover ---------------- */
+
+.showcase-card:hover .showcase-card__preview::before {
+  transform: scale(1.08) translate(-1.5%, -1.5%);
+}
+
+/* ---------------- Theme cross-fade ---------------- */
+
+body,
+.site-header,
+.site-footer,
+.menu {
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease;
+}
+
+/* ---------------- Reduced motion: everything settles ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .m-bob,
+  .m-eyes,
+  .m-arm,
+  .m-prop,
+  .m-sway,
+  .whatsapp-float::after,
+  .loader-mark__word,
+  .loader-mark__bar::after,
+  .hero__eyebrow,
+  .hero__body,
+  .hero__art,
+  .hero__foot,
+  .pg__scroll > *,
+  .pg-option[aria-pressed="true"],
+  .faq__item[open] p,
+  .process-step.data-in .process-glyph path,
+  .process-step.data-in .process-glyph rect,
+  .process-step.data-in .process-glyph circle {
+    animation: none !important;
+  }
+
+  .process-glyph path,
+  .process-glyph rect,
+  .process-glyph circle {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .process-step__glyph {
+    transition: none;
+  }
+
+  #work .edge-line,
+  #contact .edge-line {
+    transition: none;
+    transform: scaleX(1);
+  }
+
+  #process .process-step__index,
+  #process .process-step__index::after {
+    transition: none;
+  }
+
+  .sticky-cta {
+    transition: none;
+  }
+
+  .work-preview__frame,
+  .work-preview__cap,
+  .work-row__title {
+    transition: none;
   }
 }

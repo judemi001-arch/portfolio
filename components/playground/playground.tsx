@@ -3,6 +3,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { PlaygroundPreview } from "@/components/playground/preview";
+import { PlaygroundMascot } from "@/components/mascots";
 import {
   ARRANGEMENTS,
   BUTTONS,
@@ -121,9 +122,14 @@ export function Playground() {
   const saved = useSyncExternalStore(subscribePrefs, prefsSnapshot, serverPrefsSnapshot);
   const prefs = useMemo(() => parsePrefs(saved), [saved]);
   const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
+  // Bumped on every change so the preview remounts and cross-fades
+  // instead of snapping to the new look.
+  const [pulse, setPulse] = useState(0);
 
-  const set = <K extends keyof DesignPrefs>(key: K) => (value: DesignPrefs[K]) =>
+  const set = <K extends keyof DesignPrefs>(key: K) => (value: DesignPrefs[K]) => {
     savePrefs({ ...prefs, [key]: value });
+    setPulse((n) => n + 1);
+  };
 
   const stageWidth = device === "tablet" ? 768 : device === "mobile" ? 390 : undefined;
 
@@ -161,7 +167,7 @@ export function Playground() {
         <div className="pg__stage" data-device={device}>
           <div className="pg__frame" style={stageWidth ? { width: stageWidth } : undefined}>
             <div className="pg__scroll">
-              <PlaygroundPreview prefs={prefs} />
+              <PlaygroundPreview key={pulse} prefs={prefs} />
             </div>
           </div>
         </div>
@@ -169,6 +175,10 @@ export function Playground() {
 
       <aside className="pg__panel" id="pg-controls" aria-label="Design controls">
         <div className="pg__panel-head">
+          <div className="pg__mascot" aria-hidden="true">
+            <PlaygroundMascot />
+          </div>
+
           <p className="mono eyebrow">Your design</p>
           <p className="pg__panel-note">
             Tap any option below and the preview changes straight away.

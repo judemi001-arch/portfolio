@@ -15,6 +15,14 @@ import { publishedTestimonials } from "@/lib/testimonials";
 import { WorkIndex } from "@/components/work-index";
 import { ContactForm } from "@/components/contact-form";
 import { HeroVideo } from "@/components/hero-video";
+import { SlabSpotlight } from "@/components/slab-spotlight";
+import { StickyCta } from "@/components/sticky-cta";
+import {
+  ContactMascot,
+  FaqMascot,
+  ProcessGlyph,
+  StudioMascot,
+} from "@/components/mascots";
 
 function TitleLines({ text }: { text: string }) {
   const lines = text.split("\n").filter((line) => line.trim().length > 0);
@@ -102,10 +110,13 @@ export default async function HomePage() {
           path: "/",
           name: site.tagline,
           description: site.description,
-          crumbs: [HOME_CRUMB],
-          image: site.heroImage || undefined,
-        })}
-      />
+        crumbs: [HOME_CRUMB],
+        image: site.heroImage || undefined,
+      })}
+    />
+
+    <SlabSpotlight />
+    <StickyCta />
 
       <section className="hero s-ink" aria-labelledby="hero-title">
         <div className="hero__scene" aria-hidden="true" />
@@ -202,6 +213,10 @@ export default async function HomePage() {
             <p className="mono eyebrow" data-reveal>
               {eyebrow("About")}
             </p>
+
+            <div className="studio__mascot" aria-hidden="true" data-reveal>
+              <StudioMascot />
+            </div>
           </div>
 
           <div>
@@ -274,6 +289,7 @@ export default async function HomePage() {
         id="work"
         aria-labelledby="work-title"
       >
+        <i className="edge-line" aria-hidden="true" data-reveal />
         <div className="container">
           <div className="work__head">
             <div data-reveal>
@@ -470,6 +486,13 @@ export default async function HomePage() {
                 style={{ "--d": `${i * 80}ms` } as React.CSSProperties}
               >
                 <span className="process-step__index">{step.index}</span>
+                <span
+                  className="process-step__glyph"
+                  aria-hidden="true"
+                  style={{ "--gd": `${420 + i * 140}ms` } as React.CSSProperties}
+                >
+                  <ProcessGlyph kind={i} />
+                </span>
                 <h3>{step.title}</h3>
                 <p>{step.copy}</p>
               </div>
@@ -496,6 +519,10 @@ export default async function HomePage() {
             <p className="small faq__intro" data-reveal>
               {site.faqsIntro}
             </p>
+
+            <div className="faq__mascot" aria-hidden="true" data-reveal>
+              <FaqMascot />
+            </div>
           </div>
 
           <div className="faq__list">
@@ -518,6 +545,7 @@ export default async function HomePage() {
         id="contact"
         aria-labelledby="cta-title"
       >
+        <i className="edge-line" aria-hidden="true" data-reveal />
         <div className="container cta__inner">
           <div className="cta__intro">
             <p className="mono eyebrow" data-reveal>
@@ -531,6 +559,10 @@ export default async function HomePage() {
             <p className="cta__note" data-reveal>
               {site.ctaNote}
             </p>
+
+            <div className="cta__mascot" aria-hidden="true" data-reveal>
+              <ContactMascot />
+            </div>
           </div>
 
           <div className="cta__panel" data-reveal>

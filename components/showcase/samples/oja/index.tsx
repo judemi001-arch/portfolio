@@ -65,6 +65,43 @@ function Heart({ filled }: { filled: boolean }) {
   );
 }
 
+/** A little paper bag with a face — the market's empty-state mascot. */
+function MkBagArt() {
+  return (
+    <svg viewBox="0 0 120 96" aria-hidden="true" className="mk-empty__art">
+      <g className="m-bob">
+        <path
+          d="M28 36 h64 l6 46 a7 7 0 0 1 -7 8 h-62 a7 7 0 0 1 -7 -8 z"
+          fill="#ffffff"
+          stroke="#0e2a1c"
+          strokeWidth="3.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M45 36 v-8 a15 15 0 0 1 30 0 v8"
+          fill="none"
+          stroke="#0e2a1c"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+        <g className="m-eyes">
+          <circle cx="51" cy="58" r="3.6" fill="#0e2a1c" />
+          <circle cx="69" cy="58" r="3.6" fill="#0e2a1c" />
+        </g>
+        <ellipse cx="42" cy="66" rx="4.5" ry="2.6" fill="#ff8a00" opacity="0.55" />
+        <ellipse cx="78" cy="66" rx="4.5" ry="2.6" fill="#ff8a00" opacity="0.55" />
+        <path
+          d="M53 68 q7 5.5 14 0"
+          stroke="#0e2a1c"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          fill="none"
+        />
+      </g>
+    </svg>
+  );
+}
+
 function useFocusTrap(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -658,6 +695,7 @@ export function MarketplaceSample() {
           </div>
           {wishCount === 0 ? (
             <div className="mk-empty">
+              <MkBagArt />
               <h3>No saved items yet</h3>
               <p>Tap the heart on anything you want to keep an eye on.</p>
               <button type="button" className="mk-btn" onClick={() => go("shop")}>Browse the market</button>
@@ -783,6 +821,7 @@ export function MarketplaceSample() {
           <h2 className="mk-orders__title">Order history</h2>
           {orders.length === 0 ? (
             <div className="mk-empty">
+              <MkBagArt />
               <h3>No orders yet</h3>
               <p>When you place a demo order it will appear here with live tracking.</p>
               <button type="button" className="mk-btn" onClick={() => go("shop")}>Start shopping</button>
@@ -860,6 +899,7 @@ export function MarketplaceSample() {
             </div>
             {cartCount === 0 ? (
               <div className="mk-empty">
+                <MkBagArt />
                 <h3>Your bag is empty</h3>
                 <p>Add something you love — the market is waiting.</p>
                 <button type="button" className="mk-btn" onClick={() => { setDrawerOpen(false); go("shop"); }}>

@@ -123,12 +123,16 @@ export function Heart({ filled }: { filled: boolean }) {
 export function EmptyArt({ label }: { label: string }) {
   return (
     <svg viewBox="0 0 160 100" className="chp-empty__art" role="img" aria-label={label}>
-      <circle cx="80" cy="52" r="34" fill="#ffe3cc" />
-      <circle cx="80" cy="52" r="24" fill="#fff7ef" stroke="#f0b27a" strokeWidth="2" strokeDasharray="5 5" />
-      <path d="M70 52 a10 10 0 0 1 20 0" stroke="#e8955c" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <circle cx="73" cy="45" r="2" fill="#e8955c" />
-      <circle cx="87" cy="45" r="2" fill="#e8955c" />
-      <path d="M52 84 q28 10 56 0" stroke="#f0b27a" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <g className="m-bob">
+        <circle cx="80" cy="52" r="34" fill="#ffe3cc" />
+        <circle cx="80" cy="52" r="24" fill="#fff7ef" stroke="#f0b27a" strokeWidth="2" strokeDasharray="5 5" />
+        <path d="M70 52 a10 10 0 0 1 20 0" stroke="#e8955c" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <g className="m-eyes">
+          <circle cx="73" cy="45" r="2" fill="#e8955c" />
+          <circle cx="87" cy="45" r="2" fill="#e8955c" />
+        </g>
+        <path d="M52 84 q28 10 56 0" stroke="#f0b27a" strokeWidth="3" fill="none" strokeLinecap="round" />
+      </g>
     </svg>
   );
 }

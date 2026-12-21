@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Settings } from "@/lib/settings";
+import { FooterMascot } from "@/components/mascots";
 
 function link(href: string) {
   return href.startsWith("#") ? `/${href}` : href;
@@ -77,6 +78,9 @@ export function SiteFooter({ site }: { site: Settings }) {
 
         <div className="footer__bottom">
           <p>© {site.name}. All rights reserved.</p>
+          <div className="footer__mascot" aria-hidden="true">
+            <FooterMascot />
+          </div>
           <p className="mono">{site.location}</p>
         </div>
       </div>

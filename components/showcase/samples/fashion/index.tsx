@@ -620,6 +620,41 @@ export function FashionSample() {
             {checkoutStep === "bag" ? (
               cartCount === 0 ? (
                 <div className="anr-empty anr-empty--sm">
+                  <svg
+                    viewBox="0 0 120 96"
+                    aria-hidden="true"
+                    className="anr-empty__art"
+                  >
+                    <g className="m-bob">
+                      <path
+                        d="M30 38 h60 l5 42 a7 7 0 0 1 -7 8 h-56 a7 7 0 0 1 -7 -8 z"
+                        fill="#ffffff"
+                        stroke="#25231f"
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M46 38 v-8 a14 14 0 0 1 28 0 v8"
+                        fill="none"
+                        stroke="#25231f"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                      />
+                      <g className="m-eyes">
+                        <circle cx="52" cy="60" r="3.2" fill="#25231f" />
+                        <circle cx="68" cy="60" r="3.2" fill="#25231f" />
+                      </g>
+                      <ellipse cx="44" cy="67" rx="4" ry="2.4" fill="#b08d57" opacity="0.55" />
+                      <ellipse cx="76" cy="67" rx="4" ry="2.4" fill="#b08d57" opacity="0.55" />
+                      <path
+                        d="M54 69 q6 5 12 0"
+                        stroke="#25231f"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </g>
+                  </svg>
                   <p>Your bag is empty.</p>
                   <button type="button" className="anr-btn" onClick={closeCart}>Keep browsing</button>
                 </div>

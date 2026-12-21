@@ -8,6 +8,7 @@ import {
   webPageGraph,
 } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
+import { WordsMascot } from "@/components/mascots";
 
 export function generateMetadata(): Metadata {
   return publicMetadata({
@@ -46,6 +47,10 @@ export default function WordsPage() {
           any badge. Send yours below — we read every one, and nothing appears
           on the site until you have seen it back and agreed.
         </p>
+
+        <div className="words-page__mascot" aria-hidden="true">
+          <WordsMascot />
+        </div>
 
         <WordsForm />
 

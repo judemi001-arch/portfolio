@@ -12,6 +12,7 @@ export function SiteHeader({ site }: { site: Settings }) {
   const [tone, setTone] = useState<"dark" | "light">("dark");
   const [open, setOpen] = useState(false);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
   const pathname = usePathname();
   const home = pathname === "/";
   const link = (href: string) =>
@@ -71,10 +72,24 @@ export function SiteHeader({ site }: { site: Settings }) {
       if (!raf) raf = requestAnimationFrame(measure);
     };
 
+    // Reading progress — a thin line under the header. Kept in the same
+    // scroll handler so it costs no extra listener.
+    const progress = () => {
+      const el = progressRef.current;
+      if (!el) return;
+      const max =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.transform = `scaleX(${ratio})`;
+    };
+    window.addEventListener("scroll", progress, { passive: true });
+    progress();
+
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", progress);
       themeObserver.disconnect();
       if (raf) cancelAnimationFrame(raf);
     };
@@ -199,6 +214,7 @@ export function SiteHeader({ site }: { site: Settings }) {
             </button>
           </div>
         </div>
+        <span className="header__progress" ref={progressRef} aria-hidden="true" />
       </header>
 
       <div
